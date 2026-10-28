@@ -20,15 +20,19 @@ Nếu chưa có quyền đọc template hoặc tạo repo trong org, liên hệ 
 
 ## Thông tin nhóm
 
-- **Mã lớp:** TODO
-- **Tên/mã nhóm:** TODO
-- **Thành phố được phân công:** TODO
-- **Bên đặt hàng phân tích:** TODO
-- **Bốn mốc dữ liệu:** TODO — theo thành phố trong đề bài.
+- **Mã lớp:** UET.DSE2049 2
+- **Tên/mã nhóm:** DSE2049-C02-G10-new-york-city
+- **Thành phố được phân công:** New York City (United States)
+- **Bên đặt hàng phân tích:** Chính quyền thành phố New York — Mayor's Office of Special Enforcement (OSE), cơ quan thực thi luật cho thuê ngắn hạn Local Law 18
+- **Bốn mốc dữ liệu:** 2025-09-01, 2025-12-04, 2026-03-16, 2026-06-14 
 
 | Họ tên | MSSV | GitHub username | Công việc phụ trách |
 |---|---|---|---|
-| TODO | TODO | TODO | TODO |
+| Nguyễn Thảo Ly | 25022931 | TODO | TODO |
+| Nguyễn Anh Minh | TODO | TODO | TODO |
+| Lương Thị Trà My | TODO | TODO | TODO |
+| Phan Thị Bình | TODO | TODO | TODO |
+| Trần Đức Hiều | TODO | TODO | TODO |
 
 Thêm dòng cho đầy đủ thành viên. Mỗi thành viên cần hiểu và giải thích được toàn bộ sản phẩm của nhóm.
 
@@ -36,12 +40,29 @@ Thêm dòng cho đầy đủ thành viên. Mỗi thành viên cần hiểu và g
 
 Nhóm thay các mục TODO bằng hướng dẫn đã kiểm thử trên bản clone mới:
 
-- **Phiên bản Python:** TODO — ghi phiên bản cụ thể trong `.python-version`.
-- **Cài môi trường và thư viện:** TODO — cung cấp lệnh cài và `requirements.txt` ghim phiên bản hoặc lockfile tương đương.
-- **Cấu hình thành phố, snapshot và tham số:** TODO — ghi đường dẫn và cách điều chỉnh.
-- **Biến môi trường chứa API key:** TODO — ghi tên biến và nhà cung cấp; không ghi khóa thật.
-- **Một lệnh chạy toàn bộ pipeline, bao gồm LLM:** TODO.
+- **Phiên bản Python:** 3.13.5 
+- **Cài môi trường và thư viện:**
+  
+    python -m venv .venv
+    pip install -r requirements.txt
+
+- **Cấu hình thành phố, snapshot và tham số:** configs/new-york-city.yaml . cách điều chỉnh:
+  - Đổi mốc chụp: sửa danh sách `snapshots`, ghi ngày trong dấu nháy, ví dụ `snapshots: ["2025-09-01", "2025-12-04", "2026-03-16", "2026-09-01"]`. Mốc mới được tự tải và lọc khi chạy lại pipeline.
+  - Đổi thành phố: chép tệp thành `configs/<city>.yaml`, sửa `city`, `ma_du_lieu`, `data_root`, `currency`, `snapshots`, rồi chạy với `--config configs/<city>.yaml`.
+  - Đổi tham số: ngưỡng QA trong mục `qa`, cột vùng của KPI trong mục `kpi`, model và cỡ lô LLM trong mục `llm`.
+  - Lọc lại một mốc: xoá `data/processed/filtered/<mốc>/` rồi chạy lại.
+- **Biến môi trường chứa API key:** GEMINI_API_KEY; nhà cung cấp Google Gemini API.
+- **Một lệnh chạy toàn bộ pipeline, bao gồm LLM:**
+
+    python run_pipeline.py --config configs/new-york-city.yaml
+  
 - **Các tệp kết quả để đối chiếu:** TODO — dữ liệu xử lý, QA, KPI, kết quả LLM, hình và báo cáo.
+  - Dữ liệu xử lý: data/processed/filtered/<mốc>/{listings,calendar,reviews}.csv.gz; kiểm tra số dòng sau khi lọc: reports/data_check.csv
+  - QA: reports/qa_report.csv
+  - KPI: data/processed/kpi_*.csv
+  - Kết quả LLM: data/processed/llm_cache.jsonl
+  - Hình: figures/
+  - Báo cáo: reports/report.pdf
 
 ## Lưu ý khi làm bài
 
