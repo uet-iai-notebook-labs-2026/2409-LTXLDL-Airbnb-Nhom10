@@ -1,0 +1,47 @@
+# Cấu hình cho New York City — nhóm 10, lớp UET.DSE2049 2 (mã dữ liệu DSE2049-C02-G10-new-york-city)
+# Đổi thành phố hoặc mốc chụp: chỉ sửa tệp này, không sửa code.
+
+city: new-york-city
+ma_du_lieu: DSE2049-C02-G10-new-york-city
+data_root: united-states/ny/new-york-city   # URL: data.insideairbnb.com/<data_root>/<mốc>/data/<tệp>
+currency: USD
+
+# Ghi mốc trong dấu nháy để YAML giữ dạng chuỗi (không tự đổi sang kiểu ngày)
+snapshots: ["2025-09-01", "2025-12-04", "2026-03-16", "2026-06-14"]
+
+paths:
+  raw: data/raw                     # dữ liệu tải về, KHÔNG commit (.gitignore)
+  filtered: data/processed/filtered # dữ liệu đã lọc theo ID của nhóm
+  reports: reports
+
+ids:                                # tạo một lần bằng scripts/xuat_id.py, có commit
+  listings: data/samples/listing_ids.csv   # cột: id, analysis_area
+  reviews: data/samples/review_ids.csv     # cột: id + các cột đánh dấu mẫu LLM / nhãn tay
+
+# Số mong đợi theo sheet hướng dẫn của giảng viên.
+# Chỉ in cảnh báo khi lệch, không dừng pipeline (mốc khác sẽ có số khác).
+self_check:
+  calendar_days: 365
+  room_types: {"Entire home/apt": 875, "Private room": 125}
+  zero_reviews: {"2025-09-01": 50, "2025-12-04": 30, "2026-03-16": 25, "2026-06-14": 25}
+  missing_price: {"2026-06-14": 20}
+  area_range: [120, 130]
+
+qa:
+  price_max_usd: 10000      # ngưỡng ngoại lai giá — nhóm chốt lại sau khi xem phân bố
+  min_nights_cap: 365
+
+kpi:
+  area_col: analysis_area   # 8 vùng của đề; neighbourhood_cleansed quá nhiều khu cho 1.000 listing
+  price_snapshot: "2026-06-14"
+
+llm:
+  provider: gemini
+  model: ""                 # Chí Minh điền tên model đã chốt
+  api_key_env: GEMINI_API_KEY
+  batch_size: 25
+  sleep_s: 5
+  aspects: [vi_tri, sach_se, chu_nha, gia_tri, tien_nghi, do_on, an_toan]
+  cache: data/processed/llm_cache.jsonl
+
+seed: 42
