@@ -29,7 +29,7 @@ Nếu chưa có quyền đọc template hoặc tạo repo trong org, liên hệ 
 | Họ tên | MSSV | GitHub username | Công việc phụ trách |
 |---|---|---|---|
 | Nguyễn Thảo Ly | 25022931 | nguyenashley | TODO |
-| Nguyễn Anh Minh | TODO | TODO | TODO |
+| Nguyễn Anh Minh| 25022942 | MinhMinhMinh123 | TODO |
 | Lương Thị Trà My | TODO | TODO | TODO |
 | Phan Thị Bình | TODO | TODO | TODO |
 | Trần Đức Hiều | TODO | TODO | TODO |
