@@ -44,6 +44,7 @@ Nhóm thay các mục TODO bằng hướng dẫn đã kiểm thử trên bản c
 - **Cài môi trường và thư viện:**
   
     python -m venv .venv
+  
     pip install -r requirements.txt
 
 - **Cấu hình thành phố, snapshot và tham số:** configs/new-york-city.yaml . cách điều chỉnh:
