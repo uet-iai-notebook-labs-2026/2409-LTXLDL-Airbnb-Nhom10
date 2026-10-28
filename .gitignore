@@ -1,0 +1,18 @@
+# Dữ liệu thô: do script tải về, KHÔNG commit (yêu cầu của đề)
+data/raw/*
+!data/raw/.gitkeep
+
+# Môi trường, khoá API
+.venv/
+venv/
+.env
+
+# Tệp phân công gốc của giảng viên (chứa ID mọi nhóm) — repo chỉ giữ data/samples/
+assign_*.csv
+
+# Rác của Python / editor
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+*.part
