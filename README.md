@@ -28,11 +28,11 @@ Nếu chưa có quyền đọc template hoặc tạo repo trong org, liên hệ 
 
 | Họ tên | MSSV | GitHub username | Công việc phụ trách |
 |---|---|---|---|
-| Nguyễn Thảo Ly | 25022931 | nguyenashley | TODO |
-| Nguyễn Anh Minh| 25022942 | MinhMinhMinh123 | TODO |
-| Lương Thị Trà My | 25022953 | tmeow2407 | TODO |
-| Phan Thị Bình | 25022797 | 25022797-lgtm | TODO |
-| Trần Đức Hiều | 25022855 | tranduchieu-2311 | TODO |
+| Nguyễn Thảo Ly | 25022931 | nguyenashley | Dữ liệu và khung repo: tải, lọc theo ID, tự kiểm tra; nối các bước thành một lệnh |
+| Nguyễn Anh Minh| 25022942 | MinhMinhMinh123 | LLM: prompt, gọi Gemini, cache, ước tính chi phí |
+| Lương Thị Trà My | 25022953 | tmeow2407 | KPI, biên tập báo cáo PDF |
+| Phan Thị Bình | 25022797 | 25022797-lgtm | QA và trực quan hóa |
+| Trần Đức Hiều | 25022855 | tranduchieu-2311 | Baseline, chấm điểm, điều phối nhãn tay |
 
 Thêm dòng cho đầy đủ thành viên. Mỗi thành viên cần hiểu và giải thích được toàn bộ sản phẩm của nhóm.
 
