@@ -30,9 +30,9 @@ Nếu chưa có quyền đọc template hoặc tạo repo trong org, liên hệ 
 |---|---|---|---|
 | Nguyễn Thảo Ly | 25022931 | nguyenashley | TODO |
 | Nguyễn Anh Minh| 25022942 | MinhMinhMinh123 | TODO |
-| Lương Thị Trà My | TODO | TODO | TODO |
-| Phan Thị Bình | TODO | TODO | TODO |
-| Trần Đức Hiều | TODO | TODO | TODO |
+| Lương Thị Trà My | 25022953 | tmeow2407 | TODO |
+| Phan Thị Bình | 25022797 | 25022797-lgtm | TODO |
+| Trần Đức Hiều | 25022855 | tranduchieu-2311 | TODO |
 
 Thêm dòng cho đầy đủ thành viên. Mỗi thành viên cần hiểu và giải thích được toàn bộ sản phẩm của nhóm.
 
