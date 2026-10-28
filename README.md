@@ -28,7 +28,7 @@ Nếu chưa có quyền đọc template hoặc tạo repo trong org, liên hệ 
 
 | Họ tên | MSSV | GitHub username | Công việc phụ trách |
 |---|---|---|---|
-| Nguyễn Thảo Ly | 25022931 | TODO | TODO |
+| Nguyễn Thảo Ly | 25022931 | nguyenashley | TODO |
 | Nguyễn Anh Minh | TODO | TODO | TODO |
 | Lương Thị Trà My | TODO | TODO | TODO |
 | Phan Thị Bình | TODO | TODO | TODO |
@@ -56,7 +56,7 @@ Nhóm thay các mục TODO bằng hướng dẫn đã kiểm thử trên bản c
 
     python run_pipeline.py --config configs/new-york-city.yaml
   
-- **Các tệp kết quả để đối chiếu:** TODO — dữ liệu xử lý, QA, KPI, kết quả LLM, hình và báo cáo.
+- **Các tệp kết quả để đối chiếu:** dữ liệu xử lý, QA, KPI, kết quả LLM, hình và báo cáo:
   - Dữ liệu xử lý: data/processed/filtered/<mốc>/{listings,calendar,reviews}.csv.gz; kiểm tra số dòng sau khi lọc: reports/data_check.csv
   - QA: reports/qa_report.csv
   - KPI: data/processed/kpi_*.csv
