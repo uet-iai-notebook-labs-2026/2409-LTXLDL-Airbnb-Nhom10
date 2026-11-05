@@ -22,4 +22,6 @@ def call_gemini_api(client: genai.Client, model_name: str, prompt: str) -> Revie
             temperature=0.0,
         ),
     )
+    if response.text is None:
+        raise ValueError("Gemini response did not contain text.")
     return ReviewAnalysis.model_validate_json(response.text)
