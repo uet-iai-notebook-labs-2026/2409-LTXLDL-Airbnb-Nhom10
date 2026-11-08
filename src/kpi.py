@@ -1,11 +1,18 @@
 """
-kpi.py - Tính các KPI của nhóm New York City (Inside Airbnb).
+kpi.py - Tính 7 KPI của nhóm New York City từ dữ liệu ĐÃ QA (data/processed/qa/).
 
-KPI 1-6: không dùng LLM, tính trên listings + calendar đã làm sạch (bước QA).
-KPI 7:   dùng kết quả LLM (llm_cache.jsonl). Nếu chưa có cache thì bỏ qua và ghi rõ.
+Đầu vào:  data/processed/qa/listings.csv.gz, reviews.csv.gz, calendar.csv.gz (do qa.py tạo)
+          data/samples/listing_ids.csv (vùng analysis_area), data/samples/review_ids.csv (mẫu LLM)
+          data/processed/llm_cache.jsonl (chỉ cần cho KPI 7; chưa có thì bỏ qua KPI 7)
+Đầu ra:   data/processed/kpi_all.csv  (cột: kpi, snapshot, area, value, unit, n, n_loai)
 
-Chạy:  python src/kpi.py --config configs/nyc.yaml
-Đầu ra: data/processed/kpi_all.csv
+Chạy:     python src/kpi.py --config configs/nyc.yaml
+
+Quy tắc dùng cờ QA:
+  - Luật "gắn cờ" (qa_*): dòng vẫn còn trong file QA, KPI tự quyết định có loại hay không.
+  - KPI 1 bỏ listing có qa_O03 (số đêm tối thiểu > 365).
+  - KPI 6 bỏ listing có qa_M01 (thiếu giá), qa_O01 (ngoài miền giá), qa_O02 (ngoại lai IQR).
+  - KPI 7 bỏ review có qa_R03 (quá ngắn / rỗng) và qa_R05 (ngày lỗi), không gửi cho LLM.
 """
 import argparse
 import json
@@ -13,259 +20,207 @@ import os
 import sys
 
 import pandas as pd
+import yaml
 
-try:
-    import yaml
-except ImportError:  # vẫn chạy được với cấu hình mặc định
-    yaml = None
-
-SNAPSHOTS = ["2025-09-01", "2025-12-04", "2026-03-16", "2026-06-14"]
-SHORT_TERM_NIGHTS = 30
+SHORT_NIGHTS = 30
 WINDOW_DAYS = 90
-ACTIVE_WINDOW = 365  # 12 tháng cho KPI 4 (dùng cột number_of_reviews_ltm)
-
-DEFAULT_CFG = {
-    "paths": {
-        "listings": "data/processed/listings_{snap}.csv.gz",
-        "calendar": "data/processed/calendar_{snap}.csv.gz",
-        "listing_ids": "listing_ids.csv",
-        "review_ids": "data/samples/review_ids.csv",
-        "llm_cache": "data/processed/llm_cache.jsonl",
-        "output": "data/processed/kpi_all.csv",
-    },
-    "price_iqr_k": 3,
-    "llm": {
-        "sample_flag_col": "Mẫu LLM",
-        "sample_flag_val": "x",
-        "neg_aspect_col": "aspects_neg",
-        "noise_aspect": "do_on",
-        "safety_aspect": "an_toan",
-    },
-    "price_snapshot": "2026-06-14",
-}
+NEG_FIELD = "aspects_neg"          # trường LLM trả về (theo bảng định nghĩa)
+NOISE, SAFETY = "do_on", "an_toan"  # tên khía cạnh trong config llm.aspects
 
 
-def load_cfg(path):
-    cfg = json.loads(json.dumps(DEFAULT_CFG))  # bản sao sâu
-    if path and os.path.exists(path):
-        if yaml is None:
-            sys.exit("Cần cài pyyaml để đọc config: pip install pyyaml")
-        with open(path, encoding="utf-8") as f:
-            user = yaml.safe_load(f) or {}
-        for k, v in user.items():
-            if isinstance(v, dict) and k in cfg:
-                cfg[k].update(v)
-            else:
-                cfg[k] = v
-    else:
-        print(f"[cảnh báo] không thấy config {path}, dùng giá trị mặc định")
-    return cfg
+def bool_col(s):
+    """Cột t/f hoặc True/False đã đọc từ CSV -> bool, giá trị lạ -> False."""
+    return s.astype(str).str.lower().isin(["true", "t", "1"])
 
 
-def to_number(series):
-    """'$1,234.00' -> 1234.0 ; giá trị không đọc được -> NaN."""
-    return pd.to_numeric(
-        series.astype(str).str.replace(r"[$,]", "", regex=True), errors="coerce"
-    )
+def ngay_mau(df, snap):
+    return df[df["snapshot"] == snap]
 
 
-def read_listings(path_tpl, snap):
-    return pd.read_csv(path_tpl.format(snap=snap), dtype={"id": str, "listing_id": str},
-                       low_memory=False)
-
-
-def kpi_1(df, snap):
-    """Tỉ lệ nguyên căn (Entire home/apt) có minimum_nights < 30."""
+def kpi_1(lst, snap):
+    d = ngay_mau(lst, snap)
+    e = d[(d["room_type"] == "Entire home/apt")]
+    e = e[e["minimum_nights"].notna() & ~bool_col(e["qa_O03"])]
     rows = []
-    ent = df[df["room_type"] == "Entire home/apt"].copy()
-    ent["mn"] = pd.to_numeric(ent["minimum_nights"], errors="coerce")
-    n_missing = int(ent["mn"].isna().sum())
-    ent = ent.dropna(subset=["mn"])  # loại trống khỏi cả tử số và mẫu số
-    for area, g in ent.groupby("analysis_area"):
-        val = 100 * (g["mn"] < SHORT_TERM_NIGHTS).mean()
+    for area, g in list(e.groupby("analysis_area")) + [("ALL", e)]:
+        v = 100 * (g["minimum_nights"] < SHORT_NIGHTS).mean()
         rows.append(dict(kpi="KPI1_ty_le_ngan_han", snapshot=snap, area=area,
-                         value=round(val, 2), unit="%", n=len(g), n_loai=n_missing))
-    val = 100 * (ent["mn"] < SHORT_TERM_NIGHTS).mean()
-    rows.append(dict(kpi="KPI1_ty_le_ngan_han", snapshot=snap, area="ALL",
-                     value=round(val, 2), unit="%", n=len(ent), n_loai=n_missing))
+                         value=round(v, 2), unit="%", n=len(g), n_loai=0))
     return rows
 
 
-def kpi_2(df, snap):
-    """Cơ cấu license trong các listing có minimum_nights < 30 (mọi loại phòng)."""
+def kpi_2(lst, snap):
+    d = ngay_mau(lst, snap)
+    s = d[d["minimum_nights"] < SHORT_NIGHTS]
     rows = []
-    short = df.copy()
-    short["mn"] = pd.to_numeric(short["minimum_nights"], errors="coerce")
-    short = short[short["mn"] < SHORT_TERM_NIGHTS]
-    lic = short["license"].fillna("").astype(str).str.strip()
-
-    def bucket(s):
-        if s == "":
-            return "trong"
-        if s.upper().startswith("OSE-STRREG"):
-            return "OSE"
-        if s.lower() == "exempt":
-            return "exempt"
-        return "khac"
-
-    short["nhom"] = lic.map(bucket)
-    for area, g in list(short.groupby("analysis_area")) + [("ALL", short)]:
+    for area, g in list(s.groupby("analysis_area")) + [("ALL", s)]:
         n = len(g)
-        for nhom in ["OSE", "exempt", "trong", "khac"]:
-            k = int((g["nhom"] == nhom).sum())
+        for nhom in ["da_dang_ky", "mien_tru", "khong_co", "khac"]:
+            k = int((g["license_status"] == nhom).sum())
             rows.append(dict(kpi=f"KPI2_{nhom}", snapshot=snap, area=area,
                              value=round(100 * k / n, 2) if n else None,
                              unit="%", n=n, n_loai=0))
     return rows
 
 
-def kpi_4(df, snap):
-    """Tỉ lệ listing có review trong 12 tháng (proxy): number_of_reviews_ltm > 0."""
+def kpi_4(lst, snap):
+    d = ngay_mau(lst, snap)
     rows = []
-    x = df.copy()
-    x["ltm"] = pd.to_numeric(x["number_of_reviews_ltm"], errors="coerce").fillna(0)
-    for area, g in list(x.groupby("analysis_area")) + [("ALL", x)]:
+    for area, g in list(d.groupby("analysis_area")) + [("ALL", d)]:
+        v = 100 * (g["number_of_reviews_ltm"].fillna(0) > 0).mean()
         rows.append(dict(kpi="KPI4_co_review_12t", snapshot=snap, area=area,
-                         value=round(100 * (g["ltm"] > 0).mean(), 2), unit="%",
-                         n=len(g), n_loai=0))
+                         value=round(v, 2), unit="%", n=len(g), n_loai=0))
     return rows
 
 
-def kpi_5(df, snap):
-    """Tỉ lệ listing thuộc chủ có >= 2 listing (theo calculated_host_listings_count)."""
+def kpi_5(lst, snap):
+    d = ngay_mau(lst, snap)
     rows = []
-    x = df.copy()
-    x["cnt"] = pd.to_numeric(x["calculated_host_listings_count"], errors="coerce")
-    for area, g in list(x.groupby("analysis_area")) + [("ALL", x)]:
+    for area, g in list(d.groupby("analysis_area")) + [("ALL", d)]:
+        v = 100 * (g["calculated_host_listings_count"] >= 2).mean()
         rows.append(dict(kpi="KPI5_chu_co_>=2_listing", snapshot=snap, area=area,
-                         value=round(100 * (g["cnt"] >= 2).mean(), 2), unit="%",
-                         n=len(g), n_loai=int(g["cnt"].isna().sum())))
+                         value=round(v, 2), unit="%", n=len(g),
+                         n_loai=int(g["calculated_host_listings_count"].isna().sum())))
     return rows
 
 
-def kpi_6(df, snap, k):
-    """Giá trung vị một đêm (USD), loại thiếu giá và ngoại lai Q3 + k*IQR."""
+def kpi_6(lst, snap, k=3.0):
+    d = ngay_mau(lst, snap)
+    # Ngưỡng ngoại lai Q3 + k*IQR tính trên các listing có giá (k lấy từ config qa.price_iqr_k)
+    p = d["price_num"].dropna()
+    q1, q3 = p.quantile(0.25), p.quantile(0.75)
+    nguong = q3 + k * (q3 - q1)
+    n_thieu = int(d["price_num"].isna().sum())
+    n_ngoai = int((p > nguong).sum())
+    print(f"  KPI6 {snap}: thiếu {n_thieu}, ngoại lai {n_ngoai}, ngưỡng {nguong:.2f} USD")
+
+    ok = d[d["price_num"].notna() & ~bool_col(d["qa_M01"]) & ~bool_col(d["qa_O01"])
+           & ~bool_col(d["qa_O02"])]
+    loai = len(d) - len(ok)
     rows = []
-    x = df.copy()
-    x["price_num"] = to_number(x["price"])
-    n_missing = int(x["price_num"].isna().sum())
-    p = x.dropna(subset=["price_num"])
-    q1, q3 = p["price_num"].quantile(0.25), p["price_num"].quantile(0.75)
-    fence = q3 + k * (q3 - q1)
-    n_out = int((p["price_num"] > fence).sum())
-    kept = p[p["price_num"] <= fence]
-    print(f"  KPI6 {snap}: thiếu {n_missing}, ngoại lai {n_out}, ngưỡng {fence:.2f} USD")
-    for area, g in list(kept.groupby("analysis_area")) + [("ALL", kept)]:
+    for area, g in list(ok.groupby("analysis_area")) + [("ALL", ok)]:
         rows.append(dict(kpi="KPI6_gia_trung_vi", snapshot=snap, area=area,
                          value=round(float(g["price_num"].median()), 2), unit="USD",
-                         n=len(g), n_loai=n_missing + n_out))
+                         n=len(g), n_loai=loai))
     return rows
 
 
-def kpi_3(cal_path_tpl, df, snap):
-    """Tỉ lệ ngày kín trong 90 ngày từ mốc (calendar) + đối chiếu availability_90."""
+def kpi_3(cal, lst, snap):
+    """Tỉ lệ ngày kín trong 90 ngày từ mốc, theo calendar; đối chiếu với availability_90."""
+    c = cal[cal["snapshot"] == snap].copy()
+    c["date"] = pd.to_datetime(c["date"], errors="coerce")
+    moc = pd.Timestamp(snap)
+    w = c[(c["date"] >= moc) & (c["date"] < moc + pd.Timedelta(days=WINDOW_DAYS))].copy()
+    w["kin"] = ~bool_col(w["available"])            # available = f -> kín
+    per = w.groupby("listing_id")["kin"].agg(["sum", "count"])
+    # Mẫu số = số ngày thực có trong cửa sổ 90 ngày (mốc đến mốc+89).
+    # Mốc 2025-09-01 chỉ có 89 ngày trong calendar nên mẫu số là 89, không cố định 90.
+    per = per[per["count"] > 0]
+    per["ty_le"] = 100 * per["sum"] / per["count"]
+    d = ngay_mau(lst, snap).set_index("id")
+    per["area"] = d["analysis_area"].reindex(per.index)
+    per = per.dropna(subset=["area"])
     rows = []
-    cal = pd.read_csv(cal_path_tpl.format(snap=snap), dtype={"listing_id": str},
-                      usecols=["listing_id", "date", "available"], low_memory=False)
-    cal = cal[cal["listing_id"].isin(df["id"])]  # chỉ giữ 1.000 listing mẫu
-    cal["date"] = pd.to_datetime(cal["date"])
-    start = pd.Timestamp(snap)
-    end = start + pd.Timedelta(days=WINDOW_DAYS - 1)
-    win = cal[(cal["date"] >= start) & (cal["date"] <= end)].copy()
-    win["kin"] = (win["available"] == "f").astype(int)
-    per = win.groupby("listing_id")["kin"].agg(["sum", "count"])
-    per["ty_le"] = 100 * per["sum"] / WINDOW_DAYS  # chia cho 90 ngày
-    # Gán vùng
-    areas = df.set_index("id")["analysis_area"]
-    per["area"] = per.index.map(areas)
-    for area, g in list(per.dropna(subset=["area"]).groupby("area")) + [("ALL", per)]:
+    for area, g in list(per.groupby("area")) + [("ALL", per)]:
         rows.append(dict(kpi="KPI3_ngay_kin_90t", snapshot=snap, area=area,
-                         value=round(g["ty_le"].mean(), 2), unit="%",
-                         n=len(g), n_loai=0))
-    # đối chiếu với availability_90
-    a90 = df.copy()
-    a90["av"] = pd.to_numeric(a90["availability_90"], errors="coerce")
-    alt = round(100 * (1 - a90["av"].mean() / WINDOW_DAYS), 2)
-    main = round(per["ty_le"].mean(), 2)
-    print(f"  KPI3 {snap}: calendar={main} | availability_90={alt} | chênh={main - alt:+.2f}")
+                         value=round(g["ty_le"].mean(), 2), unit="%", n=len(g), n_loai=0))
+    alt = 100 * (1 - pd.to_numeric(d["availability_90"], errors="coerce").mean() / WINDOW_DAYS)
+    print(f"  KPI3 {snap}: calendar={per['ty_le'].mean():.2f} | "
+          f"availability_90={alt:.2f} | chênh={round(per['ty_le'].mean(), 2) - round(alt, 2):+.2f}")
     return rows
 
 
-def kpi_7(cfg, llm_path, review_ids_path, listing_ids_path):
-    """Tỉ lệ review chê về độ ồn hoặc an toàn, trên mẫu LLM theo vùng."""
+def kpi_7(rev, rid, llm_path, lid_area, snap_ref):
     if not os.path.exists(llm_path):
         print("[bỏ qua] KPI7: chưa có llm_cache.jsonl (chưa chạy llm.py)")
         return []
-    lc = cfg["llm"]
-    rid = pd.read_csv(review_ids_path, dtype=str, encoding="utf-8-sig")
-    sample = rid[rid[lc["sample_flag_col"]].fillna("").str.strip() == lc["sample_flag_val"]]
-    areas = pd.read_csv(listing_ids_path, dtype=str, encoding="utf-8-sig") \
-        .set_index("id")["analysis_area"]
-    sample = sample.assign(area=sample["listing_id"].map(areas))
-
-    recs = []
+    cache = {}
     with open(llm_path, encoding="utf-8") as f:
         for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            o = json.loads(line)
-            recs.append(dict(id=str(o.get("review_id", o.get("id"))),
-                             neg=o.get(lc["neg_aspect_col"], []) or []))
-    llm = pd.DataFrame(recs)
-    if llm.empty:
-        print("[bỏ qua] KPI7: llm_cache.jsonl rỗng")
-        return []
-    merged = sample.merge(llm, on="id", how="left")
-    merged["neg"] = merged["neg"].apply(lambda v: v if isinstance(v, list) else [])
-    missing = int(merged["neg"].apply(len).eq(0).sum())  # chưa có nhãn hoặc không có khía cạnh chê
-    flag = merged["neg"].apply(lambda v: any(a in v for a in [lc["noise_aspect"], lc["safety_aspect"]]))
-    merged["hit"] = flag
+            if line.strip():
+                o = json.loads(line)
+                cache[str(o.get("review_id", o.get("id")))] = o.get(NEG_FIELD) or []
 
+    mau = rid[rid["Mẫu LLM"].fillna("").str.strip().eq("x")]["id"].astype(str)
+    r = rev[(rev["snapshot"] == snap_ref) & rev["id"].astype(str).isin(set(mau))].copy()
+    r["id"] = r["id"].astype(str)
+    loai = bool_col(r["qa_R03"]) | bool_col(r["qa_R05"])
+    r = r[~loai]
+    r["area"] = r["listing_id"].astype(str).map(lid_area)
+    co_nhan = r["id"].isin(cache.keys())
+    r = r[co_nhan]                                    # chưa có nhãn LLM thì không đưa vào mẫu số
+    r["hit"] = r["id"].map(lambda i: any(a in cache[i] for a in [NOISE, SAFETY]))
     rows = []
-    for area, g in list(merged.groupby("area")) + [("ALL", merged)]:
-        rows.append(dict(kpi="KPI7_do_on_an_toan_LLM", snapshot="2026-06-14", area=area,
+    for area, g in list(r.groupby("area")) + [("ALL", r)]:
+        rows.append(dict(kpi="KPI7_do_on_an_toan_LLM", snapshot=snap_ref, area=area,
                          value=round(100 * g["hit"].mean(), 2), unit="%",
-                         n=len(g), n_loai=0))
-    print(f"  KPI7: mẫu {len(merged)} review, {missing} review chưa có nhãn LLM")
+                         n=len(g), n_loai=int(loai.sum())))
+    print(f"  KPI7: {len(r)} review có nhãn LLM trong mẫu, {int(loai.sum())} review bị loại bởi R03/R05")
     return rows
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/nyc.yaml")
-    args = ap.parse_args()
-    cfg = load_cfg(args.config)
+def self_check(cfg, lst):
+    """So với số mong đợi trong yaml (self_check). Chỉ in cảnh báo, không dừng."""
+    sc = cfg.get("self_check", {})
+    for snap, mong in sc.get("zero_reviews", {}).items():
+        d = lst[lst["snapshot"] == snap]
+        tt = int(bool_col(d["qa_M02"]).sum())
+        if tt != mong:
+            print(f"[cảnh báo] {snap}: review_scores_rating trống = {tt}, mong đợi {mong}")
+    for snap, mong in sc.get("missing_price", {}).items():
+        d = lst[lst["snapshot"] == snap]
+        tt = int(d["price_num"].isna().sum())
+        if tt != mong:
+            print(f"[cảnh báo] {snap}: thiếu giá = {tt}, mong đợi {mong}")
+
+
+def run(cfg):
+    """Điểm vào chuẩn của pipeline: run_pipeline.py gọi hàm này với cfg đã đọc từ yaml."""
     P = cfg["paths"]
-    k = float(cfg["price_iqr_k"])
+    qa_dir = P.get("qa", "data/processed/qa")
+    snaps = cfg["snapshots"]
+    k = float(cfg.get("qa", {}).get("price_iqr_k", 3))
+    price_snap = cfg["kpi"]["price_snapshot"]
+    llm_path = cfg["llm"]["cache"]
 
-    all_rows = []
-    for snap in SNAPSHOTS:
+    lst = pd.read_csv(os.path.join(qa_dir, "listings.csv.gz"), dtype={"id": str, "host_id": str},
+                      low_memory=False)
+    rev = pd.read_csv(os.path.join(qa_dir, "reviews.csv.gz"), dtype={"id": str, "listing_id": str},
+                      low_memory=False)
+    cal = pd.read_csv(os.path.join(qa_dir, "calendar.csv.gz"), dtype={"listing_id": str},
+                      low_memory=False)
+
+    ids = pd.read_csv(cfg["ids"]["listings"], dtype=str, encoding="utf-8-sig")
+    lid_area = dict(zip(ids["id"], ids["analysis_area"]))
+    lst["analysis_area"] = lst["id"].map(lid_area)
+    lst = lst[lst["analysis_area"].notna()]           # chỉ 1.000 listing mẫu, vùng từ listing_ids.csv
+    cal = cal[cal["listing_id"].isin(set(lid_area))]
+    rid = pd.read_csv(cfg["ids"]["reviews"], dtype=str, encoding="utf-8-sig")
+
+    self_check(cfg, lst)
+
+    rows = []
+    for snap in snaps:
         print(f"== Mốc {snap}")
-        df = read_listings(P["listings"], snap)
-        df["id"] = df["id"].astype(str)
-        # Vùng lấy từ listing_ids.csv (nguồn chuẩn); chỉ giữ 1.000 listing mẫu
-        ids = pd.read_csv(P["listing_ids"], dtype=str, encoding="utf-8-sig")[["id", "analysis_area"]]
-        df = df.drop(columns=["analysis_area"], errors="ignore")
-        df = df.merge(ids, on="id", how="inner")
-        all_rows += kpi_1(df, snap)
-        all_rows += kpi_2(df, snap)
-        all_rows += kpi_4(df, snap)
-        all_rows += kpi_5(df, snap)
-        if os.path.exists(P["calendar"].format(snap=snap)):
-            all_rows += kpi_3(P["calendar"], df, snap)
-        else:
-            print(f"  [bỏ qua] KPI3: chưa có calendar {snap}")
-        if snap == cfg["price_snapshot"]:
-            all_rows += kpi_6(df, snap, k)
+        rows += kpi_1(lst, snap)
+        rows += kpi_2(lst, snap)
+        rows += kpi_4(lst, snap)
+        rows += kpi_5(lst, snap)
+        rows += kpi_3(cal, lst, snap)
+        if snap == price_snap:
+            rows += kpi_6(lst, snap, k)
+    rows += kpi_7(rev, rid, llm_path, lid_area, price_snap)
 
-    all_rows += kpi_7(cfg, P["llm_cache"], P["review_ids"], P["listing_ids"])
-
-    out = pd.DataFrame(all_rows)
-    os.makedirs(os.path.dirname(P["output"]), exist_ok=True)
-    out.to_csv(P["output"], index=False, encoding="utf-8-sig")
-    print(f"Ghi {len(out)} dòng -> {P['output']}")
-
+    out = pd.DataFrame(rows)
+    path = os.path.join(qa_dir, "..", "kpi_all.csv")
+    path = os.path.normpath(path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    out.to_csv(path, index=False, encoding="utf-8-sig")
+    print(f"Ghi {len(out)} dòng -> {path}")
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="configs/new-york-city.yaml")
+    args = ap.parse_args()
+    with open(args.config, encoding="utf-8") as f:
+        run(yaml.safe_load(f))
