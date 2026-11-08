@@ -54,7 +54,7 @@ kpi:
 
 llm:
   provider: gemini
-  model: ""                 # Chí Minh điền tên model đã chốt
+  model: "gemini-3.5-flash-lite"
   api_key_env: GEMINI_API_KEY
   batch_size: 25
   sleep_s: 5
