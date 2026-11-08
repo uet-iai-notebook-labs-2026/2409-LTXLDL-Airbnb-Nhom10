@@ -13,29 +13,35 @@ from src.llm_client import build_client, call_gemini_api
 load_dotenv()
 
 def load_reviews_sample(reviews_path: Path, sample_size: int, seed: int) -> pd.DataFrame:
-    df = pd.read_csv(reviews_path, compression="gzip", usecols=["id", "listing_id", "date", "comments"])
+    df = pd.read_csv(reviews_path, usecols=["id", "listing_id", "date", "comments"])
     df = df.dropna(subset=["comments"])
     df = df[df["comments"].str.strip() != ""]
     df_sample = df.sample(n=sample_size, random_state=seed).copy() if len(df) > sample_size else df.copy()
     df_sample["id"] = df_sample["id"].astype(str)
     return df_sample
 
-def run_llm_pipeline(config_path: str, skip_llm: bool = False) -> None:
-    with open(config_path, "r", encoding="utf-8") as f:
-        config = yaml.safe_load(f)
+def run_llm_pipeline(config_path: str | dict, skip_llm: bool = False) -> None:
+    if isinstance(config_path, dict):
+        config = config_path
+        skip_llm = config.get("skip_llm", skip_llm)
+    else:
+        with open(config_path, "r", encoding="utf-8") as f:
+            config = yaml.safe_load(f)
 
     city = config.get("city", "unknown")
     llm_cfg = config.get("llm", {})
-    model_name = llm_cfg.get("model", "gemini-2.5-flash")
+    model_name = llm_cfg.get("model") or "gemini-2.5-flash"
     sample_size = llm_cfg.get("sample_size", 1000)
     seed = llm_cfg.get("seed", 42)
     aspects = llm_cfg.get("aspects", ["vị trí", "sạch sẽ", "chủ nhà", "giá trị", "tiện nghi", "độ ồn", "an toàn"])
     cache_path = Path(llm_cfg.get("cache", "data/processed/llm_cache.jsonl"))
 
     cache = load_cache(cache_path)
-    reviews_file = Path("data/raw/reviews.csv.gz")
+    reviews_file = Path("data/processed/reviews_sample.csv")
     if not reviews_file.exists():
-        reviews_file = Path("data/reviews.csv.gz")
+        raise FileNotFoundError(
+            f"Không tìm thấy {reviews_file}. Hãy chạy scripts/xuat_review.py trước."
+        )
 
     df_sample = load_reviews_sample(reviews_file, sample_size=sample_size, seed=seed)
     client = build_client() if not skip_llm else None
@@ -92,6 +98,11 @@ def run_llm_pipeline(config_path: str, skip_llm: bool = False) -> None:
         df_out["aspects_neg"] = df_out["aspects_neg"].apply(lambda x: ", ".join(x) if isinstance(x, list) else x)
         df_out.to_csv(out_file, index=False, encoding="utf-8")
         print(f"Hoàn tất! Kết quả lưu tại {out_file}")
+
+def run(cfg: dict) -> None:
+    """Entry point called by the repository pipeline runner."""
+    run_llm_pipeline(cfg, skip_llm=cfg.get("skip_llm", False))
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Điều phối phân tích review bằng LLM.")
