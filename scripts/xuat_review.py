@@ -5,10 +5,17 @@ Cách chạy từ thư mục gốc repo:
   python scripts/xuat_review.py --limit 50
 """
 import argparse
+import re
 from pathlib import Path
 
 import pandas as pd
 import yaml
+
+
+def clean_comment(value):
+    if pd.isna(value):
+        return value
+    return re.sub(r"(?:\s*<br\s*/?>\s*)+", ". ", str(value), flags=re.IGNORECASE).strip()
 
 
 def main() -> None:
@@ -82,6 +89,9 @@ def main() -> None:
         output = output.sort_values("_order").drop(columns="_order")
     else:
         output = pd.DataFrame(columns=["id", "listing_id", "date", "comments", "snapshot"])
+
+    if "comments" in output.columns:
+        output["comments"] = output["comments"].map(clean_comment)
 
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
