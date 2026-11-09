@@ -8,45 +8,46 @@ sia = SentimentIntensityAnalyzer()
 
 KEYWORDS_POS = {
     "sach_se": ["clean", "cleanest", "spotless", "spotlessly", "spottlessly", "tidy", "immaculate", "washed", "fresh", "squeaky clean"],
-    "tien_nghi": [#doxe
+    "tien_nghi": [
+        # do xe
         "parking", "free parking", "street parking", "parking space", "easy to park",
-        #trang_tri
+        # trang tri
         "decor", "decorated", "beautiful", "gorgeous", "stylish", "stunning", "cozy", 
-        "modern", "morden", "renovated", "remodeled", "lovely", "natural light", "comfortable", "homey", "nicely decorated", "beautifully decorated", "cute", "charming", "fabulous", "luxury"
-        #co_so_vat-chat
-        "ac", "air conditioning", "carpet", "wifi", "internet", "kitchen", "bathtub", "balcony", "elevator", "smart lock", "beds", "spacious", "huge", "large", "roomy", "amenities", "hot water", "kitchenware", "lockbox", "equipped", "pull out bed", "well equipped", "bigger", "comfortable bed", "high quality", "modern facilities"],
+        "modern", "morden", "renovated", "remodeled", "lovely", "natural light", "comfortable", "homey", "nicely decorated", "beautifully decorated", "cute", "charming", "fabulous", "luxury",
+        # co so vat chat
+        "ac", "air conditioning", "carpet", "wifi", "internet", "kitchen", "bathtub", "balcony", "elevator", "smart lock", "beds", "spacious", "huge", "large", "roomy", "amenities", "hot water", "kitchenware", "lockbox", "equipped", "pull out bed", "well equipped", "bigger", "comfortable bed", "high quality", "modern facilities"
+    ],
     "vi_tri": ["location", "central", "walk", "close to", "subway", "train", "steps from", "neighborhood", "convenient", "near", "walking distance", "great location", "perfect location", "nice area", "close to everything", "proximity"],
     "do_on": ["quiet", "peaceful", "silent", "no noisy neighbors", "no noise", "quiet for the most part"],
     "chu_nha": ["host", "kind", "responsive", "friendly", "helpful", "attentive", "flexible", "communicative", "welcoming", "hospitality", "amazing host", "great host", "sweetest", "accommodating", "best host", "awesome host", "nice host", "polite host", "helpful staff", "great communication", "super responsive", "communicated", "fantastic host", "brilliant host", "exceptional host"],
     "an_toan": ["safe", "secure", "neighborhood is safe", "felt completely safe"],
-    "gia_tri": [#gia nha
-        "good value", "worth", "cheap", "good deal", "reasonably priced", 
-        "worth every penny", "great value", "fairly priced", "worth the price"
-        #cam nghi cua khach
+    "gia_tri": [
+        # gia nha
+        "good value", "worth", "cheap", "good deal", "reasonably priced", "worth every penny", "great value", "fairly priced", "worth the price",
+        # cam nghi cua khach
         "awesome", "perfect", "loved", "recommend", "recomended", "recomend","great", "amazing", "best", "exceeded expectations", "enjoyed", "memorable", "fantastic", "good", "nice", "wonderful", "fabulous", "brilliant", "gem", "cute", "excellent", "5 star", "highly recommend", "great stay", "loved the place", "would come back", "will be back", "stay again"
-        ]
+    ]
 }
-
 KEYWORDS_NEG = {
     "sach_se": ["dirty", "diry", "dust", "dusty", "bed bugs", "roaches", "cockroach", "stains", "mold", "hairs", "pee", "sticky", "unclean", "filthy", "weird smell", "bad smell", "odor", "foulness", "yellow stains", "stink", "smells like", "smell", "not clean", "wasn't clean", "dirty bathroom", "dirty tub", "unclean bedding", "dirtiness", "grime", "dusty", "smelled a little like pee"],
-    "tien_nghi": [#doxe
+    "tien_nghi": [
+        # do xe
         "parking tickets", "no parking", "parking situation", "parking was not clear",
-        #trang_tri
-        "old", "run down", "outdated", "dark", "dreary", "needs refinishing",
-        "broken furniture", "old furniture", "damaged", "collapsed", "dirty carpet", "filthy carpets", "stains on carpet",
-        #co_so_vat_chat
-        "no ac", "wasn't working", "did not work", "missing", "no tv",
-        "no microwave", "no towels", "broken", "leaking", "clogged", "tiny", "small", "thin walls", "no blinds", "no curtains", "no oven", "no hot water", "needs upgrading", "not working", "noisy radiator", "fridge was small", "awkward shower", "no outlets", "broken lock", "no soap", "no shampoo", "no breakfast", "small electric stove", "wifi went off", "no washcloths", "stove greasy", "door not staying closed", "showers leaked", "doorknobs missing", "no shower caddy", "no bathtub", "pullout bed collapsed", "lack of stuff", "broken lights", "no elevator", "tv channel not working", "no blinds or curtains", "front door hard to lock"],
+        # trang tri
+        "old", "run down", "outdated", "dark", "dreary", "needs refinishing", "broken furniture", "old furniture", "damaged", "collapsed", "dirty carpet", "filthy carpets", "stains on carpet",
+        # co so vat chat
+        "no ac", "wasn't working", "did not work", "missing", "no tv", "no microwave", "no towels", "broken", "leaking", "clogged", "tiny", "small", "thin walls", "no blinds", "no curtains", "no oven", "no hot water", "needs upgrading", "not working", "noisy radiator", "fridge was small", "awkward shower", "no outlets", "broken lock", "no soap", "no shampoo", "no breakfast", "small electric stove", "wifi went off", "no washcloths", "stove greasy", "door not staying closed", "showers leaked", "doorknobs missing", "no shower caddy", "no bathtub", "pullout bed collapsed", "lack of stuff", "broken lights", "no elevator", "tv channel not working", "no blinds or curtains", "front door hard to lock"
+    ],
     "vi_tri": ["far", "nowhere near", "half a mile", "sketchy area", "distance", "not central", "misleading location", "bait & switch", "far from", "bad location", "too far", "not in the part of town advertised", "sketchy"],
     "do_on": ["noise", "noisy", "loud", "lough", "sirens", "construction", "screaming", "banging", "hissing", "jackhammered", "foot steps", "neighbors loud", "street noise", "deafeningly loud", "ear-splitting", "loud music", "insult to injury", "woken up early", "kept up late", "thin walls"],
     "chu_nha": ["rude", "unresponsive", "canceled", "cancelled", "no apology", "didn't respond", "blamed", "unwelcoming", "not friendly", "double billed", "cryptic", "unhelpful", "racist", "harsh communication", "ignored", "slow to reply", "never picked up", "cancel", "not helpful", "never replied", "bad host", "terrible hospitality", "no help", "canceled last minute", "wouldn't recommend david", "communication was hard", "no flexibility"],
-    "an_toan": ["unsafe", "sketchy", "terrifying", "violated", "lock broken", 
-                "locked in", "hazardous", "dangerous", "vulnerable", "try to unlock", "broke in", "security issue"],
-    "gia_tri": [#gia nha
-        "expensive", "hidden fees", "overpriced", "excessive price", "pricy", "high cost", 
-        "abusive price", "fee", "excessive", "pricy pad", "not worth the cost", "not worth the high cost", "overpriced unit"
-        #cam nghi cua khach
-        "disappointed", "disappointing", "terrible", "horrible", "hated", "frustrating", "wouldn't recommend", "wouldn't stay", "avoid", "worst", "not worth", "never return", "not happy", "bad", "poor", "uncomfortable", "not the best", "sadly", "unfortunately", "complaints", "would not stay again", "problematic", "inconvenient", "rough night", "unacceptable", "false advertisement"]
+    "an_toan": ["unsafe", "sketchy", "terrifying", "violated", "lock broken", "locked in", "hazardous", "dangerous", "vulnerable", "try to unlock", "broke in", "security issue"],
+    "gia_tri": [
+        # gia nha
+        "expensive", "hidden fees", "overpriced", "excessive price", "pricy", "high cost", "abusive price", "fee", "excessive", "pricy pad", "not worth the cost", "not worth the high cost", "overpriced unit",
+        # cam nghi cua khach
+        "disappointed", "disappointing", "terrible", "horrible", "hated", "frustrating", "wouldn't recommend", "wouldn't stay", "avoid", "worst", "not worth", "never return", "not happy", "bad", "poor", "uncomfortable", "not the best", "sadly", "unfortunately", "complaints", "would not stay again", "problematic", "inconvenient", "rough night", "unacceptable", "false advertisement"
+    ]
 }
 
 def baseline_one(text):
@@ -79,10 +80,12 @@ def baseline_one(text):
             sentiment = "negative"
         else:
             sentiment = "mixed"
+            
     aspects_pos = [a for a, words in KEYWORDS_POS.items() if any(w in low for w in words)]
     aspects_neg = [a for a, words in KEYWORDS_NEG.items() if any(w in low for w in words)]
-    if has_fatal and "cảm nghĩ" not in aspects_neg:
-        aspects_neg.append("cảm nghĩ")
+    
+    if has_fatal and len(aspects_neg) == 0:
+        aspects_neg.append("gia_tri")
     try:
         language = detect(text)
     except Exception:
