@@ -15,7 +15,9 @@ import yaml
 def clean_comment(value):
     if pd.isna(value):
         return value
-    return re.sub(r"(?:\s*<br\s*/?>\s*)+", ". ", str(value), flags=re.IGNORECASE).strip()
+    text = re.sub(r"<br\s*/?>", " ", str(value))
+    text = text.replace("&amp;", "&").replace("&quot;", '"')
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def main() -> None:
