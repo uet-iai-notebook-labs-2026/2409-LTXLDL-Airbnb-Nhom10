@@ -32,6 +32,7 @@ def run_llm_pipeline(config_path: str | dict, skip_llm: bool = False) -> None:
     llm_cfg = config.get("llm", {})
     model_name = llm_cfg.get("model") or "gemini-2.5-flash"
     sample_size = llm_cfg.get("sample_size", 1000)
+    sleep_s = llm_cfg.get("sleep_s", 5)
     seed = llm_cfg.get("seed", 42)
     aspects = llm_cfg.get("aspects", ["vị trí", "sạch sẽ", "chủ nhà", "giá trị", "tiện nghi", "độ ồn", "an toàn"])
     cache_path = Path(llm_cfg.get("cache", "data/processed/llm_cache.jsonl"))
@@ -73,7 +74,9 @@ def run_llm_pipeline(config_path: str | dict, skip_llm: bool = False) -> None:
 
         prompt = build_prompt(review_text, aspects)
         try:
-            analysis = call_gemini_api(client, model_name, prompt)
+            analysis = call_gemini_api(
+                client, model_name, prompt, aspects=aspects, min_interval_s=sleep_s
+            )
             item_data = {
                 "review_id": rev_id,
                 "listing_id": row["listing_id"],
