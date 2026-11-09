@@ -5,3 +5,5 @@ pydantic==2.10.6
 tenacity==9.0.0
 tqdm==4.67.1
 python-dotenv==1.0.1
+vaderSentiment==3.3.2
+langdetect==1.0.9
