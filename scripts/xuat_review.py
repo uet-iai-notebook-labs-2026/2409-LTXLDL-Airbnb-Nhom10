@@ -14,7 +14,7 @@ import yaml
 def main() -> None:
     parser = argparse.ArgumentParser(description="Xuất review theo danh sách ID của nhóm.")
     parser.add_argument("--config", default="configs/new-york-city.yaml", help="Đường dẫn file YAML")
-    parser.add_argument("--limit", type=int, default=5000, help="Số ID đầu tiên cần lấy (mặc định: 20)")
+    parser.add_argument("--limit", type=int, default=50, help="Số ID đầu tiên cần lấy (mặc định: 50)")
     parser.add_argument("--output", default="data/processed/reviews_sample.csv", help="Đường dẫn CSV đầu ra")
     args = parser.parse_args()
 
@@ -30,8 +30,14 @@ def main() -> None:
     if id_column is None:
         raise ValueError(f"{ids_path} cần có cột 'review_id' hoặc 'id'.")
 
+    llm_column = "Mẫu LLM"
+    if llm_column not in ids_df.columns:
+        raise ValueError(f"{ids_path} is missing the '{llm_column}' column.")
+
     review_ids = (
-        ids_df[id_column]
+        ids_df.loc[
+            ids_df[llm_column].fillna("").str.strip().str.casefold().eq("x"), id_column
+        ]
         .dropna()
         .str.strip()
         .loc[lambda values: values.ne("")]
