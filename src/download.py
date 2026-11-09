@@ -90,9 +90,11 @@ def loc_mot_moc(snap, cfg, lst_ids, rev_ids):
 
     for df in (lst, cal, rev):
         df.insert(0, "snapshot", snap)
+    if "comments" in rev.columns:
+        rev["comments"] = rev["comments"].astype(str).str.replace(r"[\r\n]+", " ", regex=True)
     lst.to_csv(out / "listings.csv.gz", index=False)
     cal.to_csv(out / "calendar.csv.gz", index=False)
-    rev.to_csv(out / "reviews.csv.gz", index=False)
+    rev.to_csv(out / "reviews.csv.gz", index=False, quoting=1)
     return lst, cal, rev
 
 

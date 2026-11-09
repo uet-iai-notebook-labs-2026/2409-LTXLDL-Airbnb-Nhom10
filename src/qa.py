@@ -331,7 +331,7 @@ def ngoai_8_vung(lst, vung):
 def luat_reviews(rev, lst_ids, cfg):
     txt = rev["comments"].astype("string")
     min_ky_tu = cfg.get("qa", {}).get("comment_min_chars", 10)
-    # cùng một review được Inside Airbnb đưa lại ở mỗi mốc -> gắn cờ các bản cũ, KHÔNG loại
+    # cùng một review được Inside Airbnb đưa lại ở mỗi mốc -> giữ bản ở mốc mới nhất
     rev_sx = rev.sort_values("snapshot")
     lap = rev_sx.duplicated("id", keep="last").reindex(rev.index)
     co_html = txt.str.contains(r"<br\s*/?>|&[a-z]+;", regex=True).fillna(False)
@@ -340,11 +340,10 @@ def luat_reviews(rev, lst_ids, cfg):
              dieu_kien="cùng id review xuất hiện nhiều lần trong một mốc",
              ly_do="Review lặp bị đếm hai lần và gửi LLM hai lần",
              hanh_dong="loại, giữ dòng đầu tiên", mask=rev.duplicated(["snapshot", "id"])),
-        dict(ma="R02", ten="review_lap_giua_moc", bang="reviews", kpi=None,
-             dieu_kien="cùng id review có ở nhiều mốc (không phải bản mới nhất)",
-             ly_do="Mỗi mốc chứa toàn bộ review tới ngày chụp nên review cũ lặp lại ở mọi mốc; "
-                   "khi gộp nhiều mốc phải lọc qa_R02 == False để không đếm trùng",
-             hanh_dong="gắn cờ; không loại vì mỗi mốc cần đủ review có date ≤ ngày mốc",
+        dict(ma="R02", ten="review_lap_giua_moc", bang="reviews", kpi=kpi7_so_review_mau_llm,
+             dieu_kien="cùng id review có ở nhiều mốc",
+             ly_do="Mỗi mốc chứa toàn bộ review tới ngày chụp nên review cũ lặp lại ở mọi mốc. Loại ở đây sẽ xoá review của các mốc cũ",
+             hanh_dong="gắn cờ; giữ đủ review ở mỗi mốc, KPI cắt theo ngày (date <= mốc) và chỉ đếm 1 lần ở mốc mới nhất",
              mask=lap & ~rev.duplicated(["snapshot", "id"])),
         dict(ma="R03", ten="binh_luan_rong_hoac_qua_ngan", bang="reviews", kpi=kpi7_so_review_mau_llm,
              dieu_kien=f"comments trống hoặc ngắn hơn {min_ky_tu} ký tự (config qa.comment_min_chars)",
@@ -497,16 +496,16 @@ def run(cfg):
 
     tom_tat = bao_cao.groupby(["ma_luat", "ten_luat"])["so_dong_vi_pham"].sum()
     print(tom_tat[tom_tat > 0].to_string())
-    print(f"Sau QA: {len(lst)} listings, {len(rev)} reviews, {len(cal)} calendar -> {out}")
+    print(f"Sau QA: {len(lst)} listings, {len(rev)} reviews (mỗi mốc giữ đủ review đến ngày chụp), {len(cal)} calendar -> {out}")
     print(f"Báo cáo: {path} ({len(bao_cao)} dòng)")
 
 
 if __name__ == "__main__":
-    # chạy riêng bước QA: python -m src.qa --config configs/new-york-city.yaml
     import argparse
     import yaml
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/new-york-city.yaml")
-    cfg = yaml.safe_load(open(ap.parse_args().config, encoding="utf-8"))
-    cfg["snapshots"] = [str(x) for x in cfg["snapshots"]]
-    run(cfg)
+
+    ap = argparse.ArgumentParser(description="Bước QA: đọc data/processed/filtered, ghi data/processed/qa")
+    ap.add_argument("--config", default="configs/nyc.yaml")
+    args = ap.parse_args()
+    with open(args.config, encoding="utf-8") as f:
+        run(yaml.safe_load(f))
