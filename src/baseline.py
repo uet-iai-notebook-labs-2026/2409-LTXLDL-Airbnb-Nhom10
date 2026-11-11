@@ -95,41 +95,54 @@ def baseline_one(text):
 
 def run(cfg):
     """
-    Hàm chính được gọi từ run_pipeline.py (Chỉ nhận cfg theo chuẩn của Pipeline)
+    Hàm chính xử lý dữ liệu từ review_ids.csv (chỉ lấy Nhãn tay == 'x')
     """
-    print("Đang chạy Baseline...")
+    print("Đang chạy Baseline (chỉ trên các review có Nhãn tay = 'x')...")
     
     results = []
-    snapshots = cfg.get("snapshots", ["2025-09-01"])
+    ids_file = "data/samples/review_ids.csv"
+    try:
+        df_ids = pd.read_csv(ids_file, dtype={"id": str})
+    except FileNotFoundError:
+        print(f"LỖI: Không tìm thấy file {ids_file}")
+        return pd.DataFrame()
+    df_ids['Nhãn tay'] = df_ids['Nhãn tay'].fillna('').astype(str).str.lower().str.strip()
+    df_target = df_ids[df_ids['Nhãn tay'] == 'x']
+    target_ids = set(df_target['id'].tolist())
     
-    for snap in snapshots:
-        # Đường dẫn tới file reviews đã được lọc (từ bước download)
-        file_path = f"data/processed/filtered/{snap}/reviews.csv.gz"
+    print(f"Tìm thấy {len(target_ids)} review cần chạy Baseline.")
+    snapshots = cfg.get("snapshots", ["2025-09-01"])
+    snap = snapshots[0] # Chỉ lấy mốc đầu tiên
+    
+    reviews_path = f"data/processed/filtered/{snap}/reviews.csv.gz"
+    try:
+        # Chỉ đọc 2 cột id và comments cho nhẹ máy
+        df_reviews = pd.read_csv(reviews_path, usecols=["id", "comments"], dtype={"id": str})
+    except FileNotFoundError:
+        print(f"  [LỖI] Không tìm thấy file {reviews_path} chứa nội dung review.")
+        return pd.DataFrame()
+
+    df_merged = df_reviews[df_reviews['id'].isin(target_ids)]
+    
+    # Chạy vòng lặp (giữ nguyên logic cũ)
+    for _, row in df_merged.iterrows():
+        rev_id = row['id']
+        text = row['comments']
         
-        try:
-            df_reviews = pd.read_csv(file_path, dtype={"id": str})
-        except FileNotFoundError:
-            print(f"  [Cảnh báo] Không tìm thấy file {file_path}, bỏ qua mốc này.")
-            continue
-            
-        for _, row in df_reviews.iterrows():
-            rev_id = row['id']
-            text = row['comments']
-            
-            sent, asp_pos, asp_neg, lang = baseline_one(text)
-            
-            results.append({
-                "review_id": rev_id,
-                "sentiment": sent,
-                "aspects_pos": ";".join(asp_pos),
-                "aspects_neg": ";".join(asp_neg),
-                "language": lang
-            })
-            
+        sent, asp_pos, asp_neg, lang = baseline_one(text)
+        
+        results.append({
+            "review_id": rev_id,
+            "sentiment": sent,
+            "aspects_pos": ";".join(asp_pos),
+            "aspects_neg": ";".join(asp_neg),
+            "language": lang
+        })
+        
     df_out = pd.DataFrame(results)
     os.makedirs("data/processed", exist_ok=True)
     output_path = "data/processed/baseline.csv"
     df_out.to_csv(output_path, index=False)
-    print(f"Đã lưu kết quả baseline vào {output_path}")
+    print(f"Đã lưu kết quả baseline cho {len(df_out)} reviews vào {output_path}")
     
     return df_out
