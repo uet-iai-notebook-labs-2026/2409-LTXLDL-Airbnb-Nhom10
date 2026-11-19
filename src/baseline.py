@@ -2,6 +2,11 @@ import pandas as pd
 import os
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 from langdetect import detect, DetectorFactory
+import re
+
+def khop(words, low):
+    """Chỉ khớp nguyên từ/cụm từ: 'ac' không khớp trong 'place'."""
+    return any(re.search(r"\b" + re.escape(w) + r"\b", low) for w in words)
 
 DetectorFactory.seed = 0 
 sia = SentimentIntensityAnalyzer()
@@ -67,7 +72,7 @@ def baseline_one(text):
         "cockroach", "roach", "bed bug", "mold", "mildew",
         "canceled", "locked in", "no hot water"
     ]
-    has_fatal = any(word in low for word in fatal_negatives)
+    has_fatal = khop(fatal_negatives, low)
     if has_fatal:
         sentiment = "negative"
     else:
@@ -81,8 +86,8 @@ def baseline_one(text):
         else:
             sentiment = "mixed"
             
-    aspects_pos = [a for a, words in KEYWORDS_POS.items() if any(w in low for w in words)]
-    aspects_neg = [a for a, words in KEYWORDS_NEG.items() if any(w in low for w in words)]
+    aspects_pos = [a for a, words in KEYWORDS_POS.items() if khop(words, low)]
+    aspects_neg = [a for a, words in KEYWORDS_NEG.items() if khop(words, low)]
     
     if has_fatal and len(aspects_neg) == 0:
         aspects_neg.append("gia_tri")

@@ -1,0 +1,7 @@
+﻿nhan_tay,phuong_phap,positive,mixed,negative
+positive,llm,91,1,0
+mixed,llm,3,3,0
+negative,llm,0,2,0
+positive,baseline,92,0,0
+mixed,baseline,5,1,0
+negative,baseline,1,0,1

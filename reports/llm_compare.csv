@@ -1,0 +1,12 @@
+﻿chi_so,gia_tri
+ca_hai_dung,91
+a_llm_dung_baseline_sai,3
+b_baseline_dung_llm_sai,3
+ca_hai_sai,3
+p_mcnemar,1.0
+acc_llm_ci95,0.890 – 0.980
+acc_base_ci95,0.890 – 0.980
+f1_llm_ci95,0.326 – 0.598
+f1_base_ci95,0.318 – 0.836
+acc_hieu_ci95,-0.050 – 0.050
+f1_hieu_ci95,-0.433 – 0.259

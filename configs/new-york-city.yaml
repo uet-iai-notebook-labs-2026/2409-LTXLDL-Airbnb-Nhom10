@@ -3,53 +3,54 @@
 
 city: new-york-city
 ma_du_lieu: DSE2049-C02-G10-new-york-city
-data_root: united-states/ny/new-york-city   # URL: data.insideairbnb.com/<data_root>/<mốc>/data/<tệp>
+data_root: united-states/ny/new-york-city # URL: data.insideairbnb.com/<data_root>/<mốc>/data/<tệp>
 currency: USD
 
 # Ghi mốc trong dấu nháy để YAML giữ dạng chuỗi (không tự đổi sang kiểu ngày)
 snapshots: ["2025-09-01", "2025-12-04", "2026-03-16", "2026-06-14"]
 
 paths:
-  raw: data/raw                     # dữ liệu tải về, KHÔNG commit (.gitignore)
+  raw: data/raw # dữ liệu tải về, KHÔNG commit (.gitignore)
   filtered: data/processed/filtered # dữ liệu đã lọc theo ID của nhóm
-  qa: data/processed/qa             # dữ liệu sau QA (qa.py ghi ra)
+  qa: data/processed/qa # dữ liệu sau QA (qa.py ghi ra)
   reports: reports
 
-ids:                                # tạo một lần bằng scripts/xuat_id.py, có commit
-  listings: data/samples/listing_ids.csv   # cột: id, analysis_area
-  reviews: data/samples/review_ids.csv     # cột: id + các cột đánh dấu mẫu LLM / nhãn tay
+ids: # tạo một lần bằng scripts/xuat_id.py, có commit
+  listings: data/samples/listing_ids.csv # cột: id, analysis_area
+  reviews: data/samples/review_ids.csv # cột: id + các cột đánh dấu mẫu LLM / nhãn tay
 
 # Số mong đợi theo sheet hướng dẫn của giảng viên.
 # Chỉ in cảnh báo khi lệch, không dừng pipeline (mốc khác sẽ có số khác).
 self_check:
   calendar_days: 365
-  room_types: {"Entire home/apt": 875, "Private room": 125}
-  zero_reviews: {"2025-09-01": 50, "2025-12-04": 30, "2026-03-16": 25, "2026-06-14": 25}
-  missing_price: {"2026-06-14": 20}
+  room_types: { "Entire home/apt": 875, "Private room": 125 }
+  zero_reviews:
+    { "2025-09-01": 50, "2025-12-04": 30, "2026-03-16": 25, "2026-06-14": 25 }
+  missing_price: { "2026-06-14": 20 }
   area_range: [120, 130]
 
 qa:
-  price_min_usd: 10              # O01
-  price_max_usd: 10000           # O01
-  price_iqr_k: 3                 # O02 (tính trên toàn mốc)
-  price_jump_ratio: 3            # O05
-  min_nights_cap: 365            # O03
-  availability_90_tolerance: 5   # K05
-  comment_min_chars: 10          # R03
+  price_min_usd: 10 # O01
+  price_max_usd: 10000 # O01
+  price_iqr_k: 3 # O02 (tính trên toàn mốc)
+  price_jump_ratio: 3 # O05
+  min_nights_cap: 365 # O03
+  availability_90_tolerance: 5 # K05
+  comment_min_chars: 10 # R03
   # O04: 8 vùng theo sheet «Vùng» của giảng viên (New York City)
   # mỗi vùng: [lon_min, lat_min, lon_max, lat_max] — đúng thứ tự cột trong sheet
   areas:
-    A01: [-74.25944,   40.49456,    -73.956335,  40.70737]
-    A02: [-74.25944,   40.70737,    -73.956335,  40.735735]
-    A03: [-74.25944,   40.735735,   -73.956335,  40.75941125]
-    A04: [-74.25944,   40.75941125, -73.956335,  40.91530196]
-    A05: [-73.956335,  40.49456,    -73.920745,  40.7091915]
-    A06: [-73.920745,  40.49456,    -73.7049789, 40.7091915]
-    A07: [-73.956335,  40.7091915,  -73.7049789, 40.78224933]
-    A08: [-73.956335,  40.78224933, -73.7049789, 40.91530196]
+    A01: [-74.25944, 40.49456, -73.956335, 40.70737]
+    A02: [-74.25944, 40.70737, -73.956335, 40.735735]
+    A03: [-74.25944, 40.735735, -73.956335, 40.75941125]
+    A04: [-74.25944, 40.75941125, -73.956335, 40.91530196]
+    A05: [-73.956335, 40.49456, -73.920745, 40.7091915]
+    A06: [-73.920745, 40.49456, -73.7049789, 40.7091915]
+    A07: [-73.956335, 40.7091915, -73.7049789, 40.78224933]
+    A08: [-73.956335, 40.78224933, -73.7049789, 40.91530196]
 
 kpi:
-  area_col: analysis_area   # 8 vùng của đề; neighbourhood_cleansed quá nhiều khu cho 1.000 listing
+  area_col: analysis_area # 8 vùng của đề; neighbourhood_cleansed quá nhiều khu cho 1.000 listing
   price_snapshot: "2026-06-14"
 
 llm:
@@ -60,5 +61,11 @@ llm:
   sleep_s: 5
   aspects: [vi_tri, sach_se, chu_nha, gia_tri, tien_nghi, do_on, an_toan]
   cache: data/processed/llm_cache.jsonl
+  # Ước tính chi phí (src/chi_phi.py). Số review cả thành phố tự đếm từ data/raw/2026-06-14/reviews.csv.gz;
+  # nếu không có tệp đó thì bỏ dấu # ở dòng dưới và điền số.
+  city_review_count: 989898
+  price_input_usd_per_mtok: 0.30 # USD / 1 triệu token vào
+  price_output_usd_per_mtok: 2.50 # USD / 1 triệu token ra (gồm cả token "suy nghĩ" nếu có)
+  price_source: "Gemini 3.5 Flash-Lite theo eesel.ai (22/07/2026); trang giá chính thức ai.google.dev/gemini-api/docs/pricing (tra 19/11/2026) chưa niêm yết model này"
 
 seed: 42

@@ -6,6 +6,7 @@ data/raw/*
 .venv/
 venv/
 .env
+.venv*/
 
 # Tệp phân công gốc của giảng viên (chứa ID mọi nhóm) — repo chỉ giữ data/samples/
 assign_*.csv

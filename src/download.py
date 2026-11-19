@@ -8,6 +8,7 @@ Với mỗi mốc trong config:
   4. Tự kiểm tra số dòng so với số mong đợi trong config, ghi reports/data_check.csv.
 """
 import shutil
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -37,8 +38,20 @@ def tai_tep(url, dest):
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(dest.name + ".part")
     print(f"  tải {url}")
-    with urllib.request.urlopen(url, timeout=120) as resp, open(tmp, "wb") as f:
-        shutil.copyfileobj(resp, f, length=1 << 20)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (UET DSE2049 student project)"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp, open(tmp, "wb") as f:
+            shutil.copyfileobj(resp, f, length=1 << 20)
+    except urllib.error.HTTPError as e:
+        tmp.unlink(missing_ok=True)
+        if e.code in (403, 404):
+            raise RuntimeError(
+                f"Inside Airbnb từ chối tải {url} (HTTP {e.code}). Trang chỉ công khai khoảng 12 tháng dữ liệu "
+                "gần nhất; mốc cũ hơn chuyển sang dạng lưu trữ, phải xin cấp. Cách xử lý: giữ nguyên dữ liệu đã lọc "
+                f"đã commit trong {dest.parent.as_posix().replace('raw', 'processed/filtered')}/ "
+                "(pipeline tự dùng lại), hoặc chép data/raw/ từ máy đã tải trước đó."
+            ) from e
+        raise
     tmp.replace(dest)
 
 
@@ -135,11 +148,20 @@ def run(cfg):
 
     for snap in cfg["snapshots"]:
         print(f"\n== Mốc {snap} ==")
-        raw = Path(cfg["paths"]["raw"]) / snap
-        for name, (fname, key_cols, _) in FILES.items():
-            tai_tep(f"{url_goc}/{snap}/data/{fname}", raw / fname)
-            kiem_tra_tep(raw / fname, key_cols)
-        lst, cal, rev = loc_mot_moc(snap, cfg, lst_ids, rev_ids)
+        out = Path(cfg["paths"]["filtered"]) / snap
+        da_loc = all((out / f"{t}.csv.gz").exists() for t in ("listings", "calendar", "reviews"))
+        if da_loc and not cfg.get("force"):
+            # Đã lọc từ lần chạy trước: đọc lại tệp nhỏ, bỏ qua tải và lọc (thêm --force để làm lại)
+            print("  đã có dữ liệu lọc -> dùng lại")
+            lst = pd.read_csv(out / "listings.csv.gz", dtype=FILES["listings"][2], low_memory=False)
+            cal = pd.read_csv(out / "calendar.csv.gz", dtype=FILES["calendar"][2])
+            rev = pd.read_csv(out / "reviews.csv.gz", dtype=FILES["reviews"][2])
+        else:
+            raw = Path(cfg["paths"]["raw"]) / snap
+            for name, (fname, key_cols, _) in FILES.items():
+                tai_tep(f"{url_goc}/{snap}/data/{fname}", raw / fname)
+                kiem_tra_tep(raw / fname, key_cols)
+            lst, cal, rev = loc_mot_moc(snap, cfg, lst_ids, rev_ids)
         ket_qua += tu_kiem_tra(snap, lst, cal, rev, len(lst_ids), len(rev_ids), cfg)
 
     report = Path(cfg["paths"]["reports"]) / "data_check.csv"

@@ -24,51 +24,69 @@ Nếu chưa có quyền đọc template hoặc tạo repo trong org, liên hệ 
 - **Tên/mã nhóm:** DSE2049-C02-G10-new-york-city
 - **Thành phố được phân công:** New York City (United States)
 - **Bên đặt hàng phân tích:** Chính quyền thành phố New York — Mayor's Office of Special Enforcement (OSE), cơ quan thực thi luật cho thuê ngắn hạn Local Law 18
-- **Bốn mốc dữ liệu:** 2025-09-01, 2025-12-04, 2026-03-16, 2026-06-14 
+- **Bốn mốc dữ liệu:** 2025-09-01, 2025-12-04, 2026-03-16, 2026-06-14
 
-| Họ tên | MSSV | GitHub username | Công việc phụ trách |
-|---|---|---|---|
-| Nguyễn Thảo Ly | 25022931 | nguyenashley | Dữ liệu và khung repo: tải, lọc theo ID, tự kiểm tra; nối các bước thành một lệnh |
-| Nguyễn Anh Minh| 25022942 | MinhMinhMinh123 | LLM: prompt, gọi Gemini, cache, ước tính chi phí |
-| Lương Thị Trà My | 25022953 | tmeow2407 | KPI, biên tập báo cáo PDF |
-| Phan Thị Bình | 25022797 | 25022797-lgtm | QA và trực quan hóa |
-| Trần Đức Hiếu | 25022855 | tranduchieu-2311 | Baseline, chấm điểm, điều phối nhãn tay |
+| Họ tên           | MSSV     | GitHub username  | Công việc phụ trách                                                               |
+| ---------------- | -------- | ---------------- | --------------------------------------------------------------------------------- |
+| Nguyễn Thảo Ly   | 25022931 | nguyenashley     | Dữ liệu và khung repo: tải, lọc theo ID, tự kiểm tra; nối các bước thành một lệnh |
+| Nguyễn Anh Minh  | 25022942 | MinhMinhMinh123  | LLM: prompt, gọi Gemini, cache, ước tính chi phí                                  |
+| Lương Thị Trà My | 25022953 | tmeow2407        | KPI, biên tập báo cáo PDF                                                         |
+| Phan Thị Bình    | 25022797 | 25022797-lgtm    | QA và trực quan hóa                                                               |
+| Trần Đức Hiếu    | 25022855 | tranduchieu-2311 | Baseline, chấm điểm, điều phối nhãn tay                                           |
 
 Thêm dòng cho đầy đủ thành viên. Mỗi thành viên cần hiểu và giải thích được toàn bộ sản phẩm của nhóm.
 
 ## Cài đặt và chạy
 
-Nhóm thay các mục TODO bằng hướng dẫn đã kiểm thử trên bản clone mới:
+Hướng dẫn dưới đây đã kiểm thử trên bản clone mới.
 
-- **Phiên bản Python:** 3.13.5 
-- **Cài môi trường và thư viện:**
-  
-    python -m venv .venv
-    .venv\Scripts\activate        (Windows)
-    source .venv/bin/activate     (macOS/Linux)
-    pip install -r requirements.txt
+- **Phiên bản Python:** 3.11.9 (ghi trong `.python-version`).
+- **Cài môi trường và thư viện** (thư viện ghim phiên bản trong `requirements.txt`):
 
-- **Cấu hình thành phố, snapshot và tham số:** configs/new-york-city.yaml . cách điều chỉnh:
+  ```bash
+  python -m venv .venv
+  # Windows (PowerShell):  .venv\Scripts\activate
+  #   nếu bị chặn chạy script: Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+  # macOS/Linux:           source .venv/bin/activate
+  pip install -r requirements.txt
+  ```
+
+- **Cấu hình thành phố, snapshot và tham số:** `configs/new-york-city.yaml`. Cách điều chỉnh (không cần sửa mã nguồn):
   - Đổi mốc chụp: sửa danh sách `snapshots`, ghi ngày trong dấu nháy, ví dụ `snapshots: ["2025-09-01", "2025-12-04", "2026-03-16", "2026-09-01"]`. Mốc mới được tự tải và lọc khi chạy lại pipeline.
   - Đổi thành phố: chép tệp thành `configs/<city>.yaml`, sửa `city`, `ma_du_lieu`, `data_root`, `currency`, `snapshots`, rồi chạy với `--config configs/<city>.yaml`.
-  - Đổi tham số: ngưỡng QA trong mục qa, cột vùng và mốc giá của KPI trong mục kpi, model, khía cạnh, thời gian nghỉ giữa các lần gọi (sleep_s) và giá token trong mục llm.
-  - Lọc lại một mốc: xoá data/processed/filtered/<mốc>/ rồi chạy lại (cần tải được dữ liệu thô).
-  - Lưu ý: Inside Airbnb đã gỡ mốc 2025-09-01; repo kèm sẵn dữ liệu đã lọc trong data/processed/filtered/ và pipeline tự dùng lại, nên không xoá thư mục của mốc này.
-- **Biến môi trường chứa API key:** GEMINI_API_KEY; nhà cung cấp Google Gemini API.
+  - Đổi tham số: ngưỡng QA trong mục `qa`, cột vùng và mốc giá của KPI trong mục `kpi`, model và cỡ lô LLM trong mục `llm`.
+  - Lọc lại một mốc: xoá `data/processed/filtered/<mốc>/` rồi chạy lại.
+- **Biến môi trường chứa API key:** `GEMINI_API_KEY`, nhà cung cấp Google Gemini API. Xem `.env.example`; không commit khoá thật.
+
+  ```bash
+  # Windows (PowerShell)
+  $env:GEMINI_API_KEY = "<khoá của bạn>"
+  # macOS/Linux
+  export GEMINI_API_KEY="<khoá của bạn>"
+  ```
+
 - **Một lệnh chạy toàn bộ pipeline, bao gồm LLM:**
 
-    python run_pipeline.py --config configs/new-york-city.yaml
-  
-- **Các tệp kết quả để đối chiếu:** dữ liệu xử lý, QA, KPI, kết quả LLM, hình và báo cáo:
-  - Dữ liệu xử lý: data/processed/filtered/<mốc>/{listings,calendar,reviews}.csv.gz; kiểm tra số dòng sau khi lọc: reports/data_check.csv
-  - QA: reports/qa_report.csv; dữ liệu sau QA: data/processed/qa/
-  - KPI: data/processed/kpi_all.csv
-  - Kết quả LLM: data/processed/llm_cache.jsonl; ước tính chi phí cho toàn thành phố: reports/llm_cost.csv
-  - Phương pháp đối chứng không dùng LLM (baseline): data/processed/baseline.csv
-  - Nhãn tay (100 review): data/samples/labels.csv
-  - Đánh giá LLM và baseline trên nhãn tay: reports/llm_eval.csv, reports/llm_confusion.csv, reports/llm_errors.csv, reports/llm_compare.csv
-  - Hình: figures/
-  - Báo cáo: reports/report.pdf
+  ```bash
+  python run_pipeline.py --config configs/new-york-city.yaml
+  ```
+
+  Thêm `--skip-llm` để không gọi API và dùng kết quả LLM đã lưu trong `data/processed/llm_cache.jsonl`. Lần chạy đầu tự tải khoảng 700 MB dữ liệu thô từ Inside Airbnb vào `data/raw/` (không commit).
+
+- **Các tệp kết quả để đối chiếu:**
+
+  | Nội dung                               | Tệp                                                                           | Tạo bởi           |
+  | -------------------------------------- | ----------------------------------------------------------------------------- | ----------------- |
+  | Kiểm tra số dòng sau khi lọc           | `reports/data_check.csv`                                                      | `src/download.py` |
+  | Dữ liệu đã lọc theo ID của nhóm        | `data/processed/filtered/<mốc>/{listings,calendar,reviews}.csv.gz`            | `src/download.py` |
+  | QA                                     | `reports/qa_report.csv`; dữ liệu sau QA trong `data/processed/qa/`            | `src/qa.py`       |
+  | Kết quả LLM                            | `data/processed/llm_cache.jsonl`                                              | `src/llm.py`      |
+  | Kết quả baseline (không dùng LLM)      | `data/processed/baseline.csv`                                                 | `src/baseline.py` |
+  | Chấm LLM và baseline trên 100 nhãn tay | `reports/llm_eval.csv`, `reports/llm_confusion.csv`, `reports/llm_errors.csv` | `src/evaluate.py` |
+  | Nhãn tay                               | `data/samples/labels.csv`                                                     | nhóm gán tay      |
+  | KPI                                    | `data/processed/kpi_all.csv`                                                  | `src/kpi.py`      |
+  | Hình                                   | `figures/`                                                                    | `src/viz.py`      |
+  | Báo cáo                                | `reports/report.pdf`                                                          | nhóm viết         |
 
 ## Lưu ý khi làm bài
 
