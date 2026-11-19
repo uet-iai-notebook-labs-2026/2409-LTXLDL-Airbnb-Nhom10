@@ -44,14 +44,16 @@ Nhóm thay các mục TODO bằng hướng dẫn đã kiểm thử trên bản c
 - **Cài môi trường và thư viện:**
   
     python -m venv .venv
-  
+    .venv\Scripts\activate        (Windows)
+    source .venv/bin/activate     (macOS/Linux)
     pip install -r requirements.txt
 
 - **Cấu hình thành phố, snapshot và tham số:** configs/new-york-city.yaml . cách điều chỉnh:
   - Đổi mốc chụp: sửa danh sách `snapshots`, ghi ngày trong dấu nháy, ví dụ `snapshots: ["2025-09-01", "2025-12-04", "2026-03-16", "2026-09-01"]`. Mốc mới được tự tải và lọc khi chạy lại pipeline.
   - Đổi thành phố: chép tệp thành `configs/<city>.yaml`, sửa `city`, `ma_du_lieu`, `data_root`, `currency`, `snapshots`, rồi chạy với `--config configs/<city>.yaml`.
-  - Đổi tham số: ngưỡng QA trong mục `qa`, cột vùng của KPI trong mục `kpi`, model và cỡ lô LLM trong mục `llm`.
-  - Lọc lại một mốc: xoá `data/processed/filtered/<mốc>/` rồi chạy lại.
+  - Đổi tham số: ngưỡng QA trong mục qa, cột vùng và mốc giá của KPI trong mục kpi, model, khía cạnh, thời gian nghỉ giữa các lần gọi (sleep_s) và giá token trong mục llm.
+  - Lọc lại một mốc: xoá data/processed/filtered/<mốc>/ rồi chạy lại (cần tải được dữ liệu thô).
+  - Lưu ý: Inside Airbnb đã gỡ mốc 2025-09-01; repo kèm sẵn dữ liệu đã lọc trong data/processed/filtered/ và pipeline tự dùng lại, nên không xoá thư mục của mốc này.
 - **Biến môi trường chứa API key:** GEMINI_API_KEY; nhà cung cấp Google Gemini API.
 - **Một lệnh chạy toàn bộ pipeline, bao gồm LLM:**
 
