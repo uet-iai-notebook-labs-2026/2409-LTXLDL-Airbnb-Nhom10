@@ -51,7 +51,6 @@ qa:
 
 kpi:
   area_col: analysis_area # 8 vùng của đề; neighbourhood_cleansed quá nhiều khu cho 1.000 listing
-  price_snapshot: "2026-06-14"
 
 llm:
   provider: gemini

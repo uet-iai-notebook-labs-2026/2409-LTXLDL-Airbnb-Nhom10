@@ -180,7 +180,7 @@ def run(cfg):
     qa_dir = P.get("qa", "data/processed/qa")
     snaps = cfg["snapshots"]
     k = float(cfg.get("qa", {}).get("price_iqr_k", 3))
-    price_snap = cfg["kpi"]["price_snapshot"]
+    price_snap = str(cfg["snapshots"][-1])  # đề: giá chỉ dùng ở mốc cuối
     llm_path = cfg["llm"]["cache"]
 
     lst = pd.read_csv(os.path.join(qa_dir, "listings.csv.gz"), dtype={"id": str, "host_id": str},
