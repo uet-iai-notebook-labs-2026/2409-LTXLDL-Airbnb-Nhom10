@@ -59,9 +59,12 @@ Nhóm thay các mục TODO bằng hướng dẫn đã kiểm thử trên bản c
   
 - **Các tệp kết quả để đối chiếu:** dữ liệu xử lý, QA, KPI, kết quả LLM, hình và báo cáo:
   - Dữ liệu xử lý: data/processed/filtered/<mốc>/{listings,calendar,reviews}.csv.gz; kiểm tra số dòng sau khi lọc: reports/data_check.csv
-  - QA: reports/qa_report.csv
-  - KPI: data/processed/kpi_*.csv
-  - Kết quả LLM: data/processed/llm_cache.jsonl
+  - QA: reports/qa_report.csv; dữ liệu sau QA: data/processed/qa/
+  - KPI: data/processed/kpi_all.csv
+  - Kết quả LLM: data/processed/llm_cache.jsonl; ước tính chi phí cho toàn thành phố: reports/llm_cost.csv
+  - Phương pháp đối chứng không dùng LLM (baseline): data/processed/baseline.csv
+  - Nhãn tay (100 review): data/samples/labels.csv
+  - Đánh giá LLM và baseline trên nhãn tay: reports/llm_eval.csv, reports/llm_confusion.csv, reports/llm_errors.csv, reports/llm_compare.csv
   - Hình: figures/
   - Báo cáo: reports/report.pdf
 
