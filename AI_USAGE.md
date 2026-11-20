@@ -11,8 +11,8 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 
 | Thành viên | Công cụ AI | Dùng vào việc gì | Tệp liên quan |
 | --- | --- | --- | --- |
-| Nguyễn Thảo Ly | Claude | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `evaluate.py`, `viz.py`, `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`; README; nháp báo cáo | `run_pipeline.py`, `src/download.py`, `configs/`, `src/evaluate.py`, `src/viz.py`, `src/chi_phi.py`, `README.md`, `reports/report.pdf` |
-| Nguyễn Anh Minh | TODO | TODO | `src/llm.py`, `src/llm_client.py`, `src/llm_schema.py`, `src/llm_cache.py` |
+| Nguyễn Thảo Ly | Claude | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `evaluate.py`, `viz.py`, `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`; README; nháp báo cáo | `run_pipeline.py`, `src/download.py`, `configs/`, `src/evaluate.py`, `src/viz.py`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, |
+| Nguyễn Anh Minh | Copilot vscode | Debug, hỗ trợ thống nhất định dạng giữa các file | `src/llm.py`, `src/llm_client.py`, `src/llm_schema.py`, `src/llm_cache.py`, `scripts/xuat_review.py` |
 | Lương Thị Trà My | TODO | TODO | `src/kpi.py`, `reports/report.pdf` |
 | Phan Thị Bình | TODO | TODO | `src/qa.py` |
 | Trần Đức Hiếu | TODO | TODO | `src/baseline.py`, `data/samples/labels.csv` |
