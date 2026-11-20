@@ -84,20 +84,21 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 
 - **Công cụ:** deepseek
 - **Prompt then chốt (vào tệp nào):**
-  1. "Làm sao để sửa hàm baseline_one trong src/baseline.py để nó không bị đánh lừa bởi các câu khen chê lẫn lộn và không đoán quá nhiều Positive?" 
-  2. "Làm sao để tính Accuracy và Macro-F1 so sánh giữa Baseline và LLM dựa trên file 100 nhãn tay?" 
+  1. "Làm sao để sửa hàm baseline_one trong src/baseline.py để nó không bị đánh lừa bởi các câu khen chê lẫn lộn và không đoán quá nhiều Positive?" → src/baseline.py
+  2. "Làm sao để tính Accuracy và Macro-F1 so sánh giữa Baseline và LLM dựa trên file 100 nhãn tay?" → src/evaluate.py
 - **AI sai ở đâu và phát hiện thế nào:**
   - **Lỗi so khớp chuỗi con trong `baseline.py` (`w in text`)**: AI ban đầu viết hàm quét từ khóa bằng cách dùng `w in text`. Điều này dẫn đến lỗi nghiêm trọng là khớp nhầm các từ khóa nằm trong từ khác. Ví dụ: từ khóa `ac` (điều hòa) bị khớp nhầm trong chữ `"place"`; `hate` khớp trong `"whatever"`; `roach` khớp trong `"approach"`. 
       * **Phát hiện:** Khi đọc kết quả dự đoán trên 100 nhãn tay, thấy xuất hiện những khía cạnh khen ngợi vô lý. 
       * **Sửa lại:** Đã yêu cầu AI viết lại dùng Regex `\b` (word boundaries) để đảm bảo so khớp nguyên từ. *(Số liệu trước/sau: Lỗi khớp nhầm giảm từ hàng chục câu xuống 0 câu trên tập 100 nhãn tay).*
-    - **Lỗi đoán quá nhiều Positive (Bias)**: AI viết hàm VADER nguyên thủy khiến Baseline đoán tới 96.6% là Positive (do dữ liệu Airbnb toàn lời khen), trong khi nhãn tay thực tế chỉ có 31% Positive và 44% Negative. 
+    - **Lỗi đoán quá nhiều Positive (Bias)**: AI viết hàm VADER nguyên thủy khiến Baseline nghiêng hẳn về Positive và bỏ sót gần hết review mixed/negative (dữ liệu Airbnb phần lớn là lời khen, nhãn tay có 92 positive, 6 mixed, 2 negative trên 100 review). 
       * **Phát hiện:** Chạy so sánh phân bố nhãn giữa Baseline và nhãn tay.
-      * **Sửa lại:** Đã thêm danh sách `fatal_negatives` (Kill Switch) và tăng ngưỡng VADER.
+      * **Sửa lại:** Đã thêm danh sách fatal_negatives (Kill Switch) và tăng ngưỡng VADER. Sau khi sửa, baseline vẫn dự đoán positive cho 98/100 review (mixed 1, negative 1), nhận đúng 1/6 review mixed và 1/2 review negative: lỗi nghiêng về positive giảm nhưng chưa hết.
   * Kiểm chứng: 
-    Đã viết xong `evaluate.py`. Chạy chéo kết quả Baseline (`baseline.csv`) và LLM (`llm_reviews_new-york-city.csv`) với đáp án chuẩn (`nhan_tay_chuan.csv`) trên đúng 100 reviews. Kết quả cho thấy Baseline vượt qua mức đoán ngẫu nhiên (Random Majority Class ~44%), nhưng LLM vẫn có điểm Macro-F1 cao hơn hẳn nhờ khả năng đọc hiểu các câu Mixed (khen chê lẫn lộn).
+    Evaluate.py chấm baseline (data/processed/baseline.csv) và LLM (data/processed/llm_cache.jsonl) với đáp án data/samples/labels.csv trên đúng 100 review; kết quả ở reports/llm_eval.csv và reports/llm_compare.csv. Nhãn tay lệch rất mạnh (92 positive, 6 mixed, 2 negative) nên đoán bừa "tất cả positive" đã có accuracy 0,92 và macro-F1 0,32. Kết quả: accuracy của LLM và baseline đều 0,94; macro-F1 của LLM là 0,49, của baseline là 0,64. Kiểm định McNemar cho p = 1,0; khoảng tin cậy 95% (bootstrap) của hiệu accuracy (−0,05 đến +0,05) và hiệu macro-F1 (−0,43 đến +0,26) đều chứa 0. Kết luận: chưa đủ bằng chứng để nói LLM hay baseline tốt hơn. Với chỉ 6 review mixed và 2 review negative, macro-F1 rất nhiễu (đổi nhãn một review đã làm F1 của cả lớp thay đổi nhiều), nên không nên diễn giải chênh lệch macro-F1 là LLM kém hơn thật.
 - **Ngưỡng VADER (0,3 / −0,1 / 0,1) được chọn thế nào:**
-    * Ban đầu nhóm dùng ngưỡng mặc định của VADER (`>= 0.05` là Positive). Tuy nhiên, sau khi chạy thử và **xem trước phân bố 100 nhãn tay**, nhóm nhận thấy VADER quá dễ dãi. 
-    * Quyết định thay đổi: Nhóm quyết định siết chặt lại ngưỡng (chọn sau khi xem nhãn tay): Nâng ngưỡng Positive lên `>= 0.3` (phải thực sự khen nức nở mới tính là Positive), hạ ngưỡng Negative xuống `<= -0.1`. Các câu có điểm lửng lơ (từ 0 đến 0.3) sẽ bị ném vào nhãn `mixed` (với điều kiện `pos > 0.1` và `neg > 0.1`). Việc này giúp giảm tỷ lệ dương tính giả và kéo phân bố nhãn sát với thực tế con người hơn.
+    * Ban đầu nhóm dùng ngưỡng mặc định của VADER (>= 0.05 là Positive). Tuy nhiên, sau khi chạy thử và xem trước phân bố 100 nhãn tay, nhóm nhận thấy VADER quá dễ dãi
+    * Quyết định thay đổi: Nhóm siết chặt lại ngưỡng (chọn sau khi xem nhãn tay): nâng ngưỡng Positive lên compound >= 0.3, hạ ngưỡng Negative xuống compound <= -0.1. Thứ tự luật trong baseline_one (theo src/baseline.py): (1) review chứa cụm trong fatal_negatives thì gán negative; (2) nếu không, pos > 0.1 và neg > 0.1 thì gán mixed; (3) compound >= 0.3 thì positive; (4) compound <= -0.1 thì negative; (5) còn lại (compound từ −0,1 đến 0,3) gán mixed.
+    * Hạn chế cần nêu rõ: ngưỡng VADER và danh sách từ khoá khía cạnh đều được chỉnh sau khi xem kết quả trên chính 100 nhãn tay dùng để chấm. Nhóm không tách tập chỉnh và tập chấm, nên điểm của baseline (accuracy 0,94, macro-F1 0,64) là lạc quan, không phải kết quả trên dữ liệu chưa từng thấy. Các ngưỡng 0,3 / −0,1 / 0,1 là chọn tay, và VADER chỉ hiểu tiếng Anh.
 
 ## 3. Nhãn tay
 
