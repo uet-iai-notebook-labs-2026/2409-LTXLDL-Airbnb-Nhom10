@@ -39,12 +39,17 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 
 ### Nguyễn Anh Minh — LLM
 
-- **Công cụ:** TODO
+- **Công cụ:** Copilot vscode
 - **Prompt then chốt (vào tệp nào):**
-  1. TODO (prompt gửi Gemini nằm trong `src/llm_schema.py`)
-  2. TODO
-- **AI sai ở đâu và phát hiện thế nào:** TODO
-- **Kiểm chứng:** TODO (ví dụ: đọc lại kết quả LLM của một số review, kiểm tra JSON đúng schema)
+  1. Chuẩn hóa định dạng đầu ra của `llm.py` (`review_id`, `sentiment`, `aspects_pos`, `aspects_neg`, `language`) để khớp với đầu vào của `evaluate.py` và `kpi.py` → `src/llm.py`, `src/llm_schema.py`
+  2. Sửa lỗi đọc/ghi cache JSONL và đồng bộ cột xuất ra trong script trích xuất mẫu review để kiểm tra nhãn → `src/llm_cache.py`, `scripts/xuat_review.py`
+  3. Debug lỗi đường dẫn tệp dữ liệu và xử lý ngoại lệ khi gọi Gemini API → `src/llm_client.py`, `src/llm.py`
+- **AI sai ở đâu và phát hiện thế nào:**
+  1. Lệch định dạng giữa các tệp trong pipeline: Mã gợi ý ban đầu xuất cột `aspects_pos` và `aspects_neg` dưới dạng danh sách Python (`list`) thay vì chuỗi phân tách bởi dấu phẩy, đồng thời đặt tên cột ID là `id` thay vì `review_id`, gây lỗi không khớp khóa khi nối sang `evaluate.py` và `kpi.py`. Phát hiện khi chạy thử nghiệm tích hợp các tệp với nhau
+  2. 
+- **Kiểm chứng:**
+  1. Chạy kiểm thử toàn bộ luồng LLM và chạy thật trên tập mẫu: kiểm tra tên cột, kiểu dữ liệu tệp CSV đầu ra và tệp `llm_cache.jsonl` khớp 100% với cấu trúc bảng nhãn tay và các bước kế tiếp
+  2. Rà soát thủ công dữ liệu xuất ra từ `scripts/xuat_review.py` và kiểm tra kết quả JSON của một số review để đảm bảo định dạng nhất quán xuyên suốt các tệp
 
 ### Lương Thị Trà My — KPI, biên tập báo cáo
 
