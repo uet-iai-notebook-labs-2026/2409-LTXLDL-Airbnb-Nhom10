@@ -13,7 +13,7 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 | --- | --- | --- | --- |
 | Nguyễn Thảo Ly | Claude | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`, `evaluate`; README; nháp báo cáo | `run_pipeline.py`, `src/download.py`, `configs/`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, |
 | Nguyễn Anh Minh | Copilot vscode | Debug, hỗ trợ thống nhất định dạng giữa các file | `src/llm.py`, `src/llm_client.py`, `src/llm_schema.py`, `src/llm_cache.py`, `scripts/xuat_review.py` |
-| Lương Thị Trà My | Claude | Tái cấu trúc kpi.py (đọc cấu hình, sửa mẫu số KPI 3); hỗ trợ tổng hợp định nghĩa KPI, kiểm tra biểu đồ và phác thảo báo cáo; check 'viz.py' của Bình lượt 1 | `src/kpi.py`, `reports/report.pdf`, 'data/processed/kpi_all.csv',  |
+| Lương Thị Trà My | Claude | Tái cấu trúc kpi.py (đọc cấu hình, sửa mẫu số KPI 3); hỗ trợ tổng hợp định nghĩa KPI, kiểm tra biểu đồ và phác thảo báo cáo; check 'viz.py' của Bình lượt 1 | `src/kpi.py`, `reports/report.pdf`, `data/processed/kpi_all.csv`,  |
 | Phan Thị Bình | Claude | Gợi ý danh sách luật QA; viết nháp `qa.py`, `viz.py`; kiểm tra dữ liệu sau tải | `src/qa.py`, `reports/qa_report.csv`, `configs/new-york-city.yaml`, `src/viz.py`, `figures/` |
 | Trần Đức Hiếu | Deepseek | Tối ưu baseline, hiểu biết về evaluate.py | `src/baseline.py`, `data/samples/labels.csv`, `src/evaluate.py` |
 
