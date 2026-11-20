@@ -14,7 +14,7 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 | Nguyễn Thảo Ly | Claude | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `evaluate.py`, `viz.py`, `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`; README; nháp báo cáo | `run_pipeline.py`, `src/download.py`, `configs/`, `src/evaluate.py`, `src/viz.py`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, |
 | Nguyễn Anh Minh | Copilot vscode | Debug, hỗ trợ thống nhất định dạng giữa các file | `src/llm.py`, `src/llm_client.py`, `src/llm_schema.py`, `src/llm_cache.py`, `scripts/xuat_review.py` |
 | Lương Thị Trà My | TODO | TODO | `src/kpi.py`, `reports/report.pdf` |
-| Phan Thị Bình | TODO | TODO | `src/qa.py` |
+| Phan Thị Bình | Claude | Gợi ý danh sách luật QA; viết nháp `qa.py`, `viz.py`; kiểm tra dữ liệu sau tải | `src/qa.py`, `reports/qa_report.csv`, `configs/new-york-city.yaml`, `src/viz.py`, `figures/` |
 | Trần Đức Hiếu | TODO | TODO | `src/baseline.py`, `data/samples/labels.csv` |
 
 ## 2. Chi tiết từng thành viên
@@ -65,12 +65,20 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 
 ### Phan Thị Bình — QA, trực quan hoá
 
-- **Công cụ:** TODO
+- **Công cụ:** Claude.
 - **Prompt then chốt (vào tệp nào):**
-  1. TODO → `src/qa.py`
-  2. TODO
-- **AI sai ở đâu và phát hiện thế nào:** TODO
-- **Kiểm chứng:** TODO (ví dụ: kiểm tra tay vài listing bị gắn cờ trong `reports/qa_report.csv`)
+  1. "Rà soát danh sách luật QA của nhóm theo 5 nhóm lỗi, mỗi luật đủ tên → điều kiện → lý do → hành động" → danh sách luật QA
+  2. "Hỗ trợ viết nháp hàm gắn cờ `qa_<mã>` và tính KPI trước/sau cho từng luật, ngưỡng đọc từ config" → `src/qa.py`, `configs/new-york-city.yaml`
+  3. "Kiểm tra qa.py sau khi sửa và đối chiếu với danh sách luật" → `src/qa.py`, `reports/qa_report.csv`
+  4. "Gợi ý cách vẽ hình theo thời gian, không gian và LLM từ `kpi_all.csv`" → `src/viz.py`, `figures/`
+- **AI sai ở đâu và phát hiện thế nào:**
+  - Luật R02 bản đầu loại review lặp giữa các mốc, khiến 3 mốc đầu mất hết review và KPI 7 "sau" về 0. Nhóm phát hiện khi đọc `qa_report.csv`; sửa R02 thành chỉ gắn cờ, mỗi mốc giữ đủ review có `date ≤ mốc`.
+  - Luật O04 bản đầu dùng ranh giới vùng tự suy từ dữ liệu; đổi sang 8 vùng chính thức theo sheet «Vùng» và đưa vào config.
+  - Bản đồ ban đầu tô màu giấy phép cho cả listing ≥ 30 đêm, dễ hiểu nhầm; phát hiện khi xem lại hình, sửa thành chỉ tô listing < 30 đêm. Một số nhãn bị chồng nhau cũng được chỉnh lại.
+- **Kiểm chứng:**
+  - Chạy lại toàn bộ pipeline bằng `--skip-llm`: số vi phạm của các luật khớp danh sách luật, `qa_report.csv` đủ 152 dòng.
+  - Đếm bằng `pd.read_csv`: cả 4 mốc đều có 5.000 review, không trùng id, nên `download.py` lọc đúng.
+  - Đối chiếu hình với `kpi_all.csv`: 172 listing < 30 đêm trên bản đồ bằng n của KPI 2, giá trung vị trên hình bằng KPI 6.
 
 ### Trần Đức Hiếu — baseline, chấm điểm, điều phối nhãn tay
 
