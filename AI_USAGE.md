@@ -13,7 +13,7 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 | --- | --- | --- | --- |
 | Nguyễn Thảo Ly | Claude | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`, `evaluate`; README; nháp báo cáo | `run_pipeline.py`, `src/download.py`, `configs/`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, |
 | Nguyễn Anh Minh | Copilot vscode | Debug, hỗ trợ thống nhất định dạng giữa các file | `src/llm.py`, `src/llm_client.py`, `src/llm_schema.py`, `src/llm_cache.py`, `scripts/xuat_review.py` |
-| Lương Thị Trà My | TODO | TODO | `src/kpi.py`, `reports/report.pdf` |
+| Lương Thị Trà My | Claude | Tái cấu trúc kpi.py (đọc cấu hình, sửa mẫu số KPI 3); hỗ trợ tổng hợp định nghĩa KPI, kiểm tra biểu đồ và phác thảo báo cáo; check 'viz.py' của Bình lượt 1 | `src/kpi.py`, `reports/report.pdf`, 'data/processed/kpi_all.csv',  |
 | Phan Thị Bình | Claude | Gợi ý danh sách luật QA; viết nháp `qa.py`, `viz.py`; kiểm tra dữ liệu sau tải | `src/qa.py`, `reports/qa_report.csv`, `configs/new-york-city.yaml`, `src/viz.py`, `figures/` |
 | Trần Đức Hiếu | Deepseek | Tối ưu baseline, hiểu biết về evaluate.py | `src/baseline.py`, `data/samples/labels.csv`, `src/evaluate.py` |
 
@@ -53,15 +53,15 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 
 ### Lương Thị Trà My — KPI, biên tập báo cáo
 
-- **Công cụ:** TODO
+- **Công cụ:** Claude
 - **Prompt then chốt (vào tệp nào):**
-  1. TODO → `src/kpi.py`
-  2. TODO
+  1. "Viết lại kpi.py để đọc mốc thời gian, đường dẫn và tham số price_iqr_k từ tệp cấu hình (config)" → `src/kpi.py`
+  2. "Tính KPI 3 bằng cách chia cho số ngày thực tế có trong cửa sổ 90 ngày tính từ mốc" → `src/kpi.py`
+  3. "Tính toán KPI 1–7 trên tập dữ liệu đã qua kiểm định chất lượng (QA)" → `src/kpi.py`
 - **AI sai ở đâu và phát hiện thế nào:**
-  - KPI 3 ban đầu chia cố định cho 90 ngày, trong khi mốc 2025-09-01 chỉ có 89 ngày calendar trong cửa sổ; đổi mẫu số thành số ngày thực có. TODO: ghi rõ ai phát hiện.
-  - Bảng KPI nháp ban đầu giả định "nguyên căn < 30 đêm là trái luật"; dữ liệu thật cho thấy phần lớn có số đăng ký OSE hoặc ghi Exempt, nên đổi sang KPI 2 "cơ cấu đăng ký".
-  - TODO (thêm nếu có)
-- **Kiểm chứng:** KPI 3 tính từ calendar và đối chiếu với cột `availability_90`, lệch tối đa 0,21 điểm %. TODO
+  - Sai lệch mẫu số của KPI 3: Mã nguồn do AI đề xuất ban đầu chia cố định cho 90 ngày. Tuy nhiên, tại mốc 2025-09-01, calendar trong cửa sổ thời gian chỉ có 89 ngày (bắt đầu từ 2025-09-02), dẫn đến sai lệch kết quả. Lỗi được thành viên Ly phát hiện khi rà soát dòng 177 của tệp src/kpi.py và đã được khắc phục bằng cách chuyển mẫu số sang số ngày thực tế có trong dữ liệu.
+  - Điều chỉnh nhận định về KPI 1: Cách diễn đạt ban đầu nhận định các căn nguyên căn có thời gian thuê tối thiểu dưới 30 đêm là "trái luật" là quá mạnh và thiếu cơ sở pháp lý tuyệt đối. Nhóm đã điều chỉnh về đúng bản chất dữ liệu là "dấu hiệu rủi ro cao nhất, không đủ cơ sở để kết luận vi phạm". Cụ thể, tại mốc 06/2026, trong 172 listings dưới 30 đêm có 68 trường hợp thuộc diện OSE, 102 trường hợp miễn trừ và 2 trường hợp khuyết thông tin. Đồng thời, KPI 2 được giữ vai trò bổ trợ song song chứ không thay thế KPI 1.
+- **Kiểm chứng:** Kết quả KPI 3 tính từ dữ liệu calendar được đối chiếu chéo với trường availability_90 thông qua tệp data/processed/kpi_all.csv. Mức chênh lệch ghi nhận theo từng mốc thời gian gồm: 09/2025 (+0,21 điểm % sau làm tròn; +0,20 điểm % chưa làm tròn), 12/2025 (+0,07 điểm %), 03/2026 (+0,01 điểm %) và 06/2026 (+0,07 điểm %).
 
 ### Phan Thị Bình — QA, trực quan hoá
 
