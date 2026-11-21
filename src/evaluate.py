@@ -1,16 +1,21 @@
-"""Bước evaluate: chấm LLM và baseline trên 100 nhãn tay.
+"""Bước evaluate: chấm LLM và baseline trên nhãn tay.
 
-Đầu vào:
-  - data/samples/labels.csv        nhãn tay (đáp án): id hoặc review_id, sentiment, language,
-                                   aspects_pos, aspects_neg (khía cạnh ngăn bằng ';')
+Hai bộ nhãn tay:
+  - data/samples/labels.csv        tập chỉnh: 100 review «Nhãn tay» của đề (id hoặc review_id, sentiment, language,
+                                   aspects_pos, aspects_neg; khía cạnh ngăn bằng ';'). Baseline được xây trên tập này,
+                                   nên điểm của baseline ở đây là điểm lạc quan.
+  - data/samples/labels_cham.csv   tập chấm: review nhóm tự chọn, baseline không được nhìn khi xây. Chỉ có nhãn
+                                   cảm xúc (sentiment). Chỉ chấm khi mọi review đã có nhãn, để không ai xem kết quả
+                                   trước khi gán xong. Review rỗng ghi note = empty thì bị loại.
+Kết quả của máy:
   - data/processed/llm_cache.jsonl kết quả LLM (llm.py)
   - data/processed/baseline.csv    kết quả baseline không dùng LLM (baseline.py)
 
-Đầu ra (trong reports/):
-  - llm_eval.csv       bảng điểm: accuracy, macro-F1, precision/recall/F1 từng lớp, từng khía cạnh
-  - llm_confusion.csv  bảng nhầm lẫn sentiment (nhãn tay × dự đoán) cho LLM và baseline
-  - llm_errors.csv     các review LLM hoặc baseline đoán sai sentiment -> dùng cho phân tích lỗi
-  - llm_compare.csv    so LLM với baseline trên cùng review: số cặp bất đồng, McNemar, khoảng tin cậy bootstrap
+Đầu ra (trong reports/); tập chỉnh không có hậu tố, tập chấm có hậu tố _cham:
+  - llm_eval[_cham].csv       bảng điểm: accuracy, macro-F1, precision/recall/F1 từng lớp, từng khía cạnh
+  - llm_confusion[_cham].csv  bảng nhầm lẫn sentiment (nhãn tay × dự đoán) cho LLM và baseline
+  - llm_errors[_cham].csv     các review LLM hoặc baseline đoán sai sentiment -> dùng cho phân tích lỗi
+  - llm_compare[_cham].csv    so LLM với baseline trên cùng review: số cặp bất đồng, McNemar, khoảng tin cậy bootstrap
 
 Mốc so sánh "doan_bua": gán mọi review bằng nhãn xuất hiện nhiều nhất trong nhãn tay.
 Tự tính các chỉ số (không dùng sklearn) để dễ đối chiếu với công thức trong báo cáo.
@@ -53,6 +58,15 @@ def chuan_hoa(df, ten):
     keep = ["review_id", "sentiment", "language", "aspects_pos", "aspects_neg"]
     out = df[keep].rename(columns={c: f"{c}_{ten}" for c in keep if c != "review_id"})
     return out
+
+
+def doc_nhan(path):
+    """Đọc một tệp nhãn tay; nhận cả cột 'sentiments' (xuất từ Google Sheets) thay cho 'sentiment'."""
+    raw = pd.read_csv(path, dtype=str, encoding="utf-8-sig")
+    raw = raw.loc[:, ~raw.columns.str.startswith("Unnamed")]
+    if "sentiment" not in raw.columns and "sentiments" in raw.columns:
+        raw = raw.rename(columns={"sentiments": "sentiment"})
+    return raw
 
 
 # ---------- chỉ số ----------
@@ -133,26 +147,11 @@ def so_sanh_cap(y, p_llm, p_base, seed, B, path):
     print(f"  Ghi {path}")
 
 
-# ---------- hàm chính ----------
-def run(cfg):
+# ---------- chấm một bộ nhãn ----------
+def cham_mot_bo(raw_labels, llm, base, cfg, out_dir, hau_to=""):
+    """Chấm LLM và baseline trên một bộ nhãn tay; ghi 4 tệp reports/llm_*{hau_to}.csv."""
     ev = cfg.get("evaluate", {})
-    p_labels = Path(ev.get("labels", "data/samples/labels.csv"))
-    p_llm = Path(cfg.get("llm", {}).get("cache", "data/processed/llm_cache.jsonl"))
-    p_base = Path(ev.get("baseline", "data/processed/baseline.csv"))
-    out_dir = Path(cfg.get("paths", {}).get("reports", "reports"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    for p in (p_labels, p_llm, p_base):
-        if not p.exists():
-            print(f"  [bỏ qua] evaluate: chưa có {p}")
-            return
-
-    raw_labels = pd.read_csv(p_labels, dtype=str, encoding="utf-8-sig")
-    raw_labels = raw_labels.loc[:, ~raw_labels.columns.str.startswith("Unnamed")]
     gold = chuan_hoa(raw_labels, "tay")
-    llm = chuan_hoa(pd.read_json(p_llm, lines=True, dtype={"review_id": str}), "llm")
-    base = chuan_hoa(pd.read_csv(p_base, dtype=str), "base")
-
     df = gold.merge(llm, on="review_id", how="left").merge(base, on="review_id", how="left")
     n = len(df)
     thieu = {m: int(df[f"sentiment_{m}"].isin(["nan", "none", ""]).sum() + df[f"sentiment_{m}"].isna().sum())
@@ -160,6 +159,9 @@ def run(cfg):
     print(f"  {n} nhãn tay | thiếu kết quả: LLM {thieu['llm']}, baseline {thieu['base']}")
 
     y = df["sentiment_tay"]
+    la = df.loc[~y.isin(LABELS), "review_id"].tolist()
+    if la:
+        print(f"  [cảnh báo] {len(la)} nhãn tay không thuộc {LABELS}: {la[:10]}")
     da_so = y.value_counts().idxmax()
     du_doan = {"llm": df["sentiment_llm"], "baseline": df["sentiment_base"],
                "doan_bua": pd.Series([da_so] * n, index=df.index)}
@@ -180,10 +182,14 @@ def run(cfg):
             cm.insert(0, "phuong_phap", ten)
             conf.append(cm.reset_index())
 
-    # 2) ngôn ngữ
-    for ten, col in (("llm", "language_llm"), ("baseline", "language_base")):
-        acc = float((df["language_tay"] == df[col].fillna("").str.lower()).mean())
-        rows.append(dict(phuong_phap=ten, nhiem_vu="language", chi_so="accuracy", lop="", gia_tri=acc, n=n))
+    # 2) ngôn ngữ (chỉ khi bộ nhãn có cột language)
+    co_ngon_ngu = "language" in raw_labels.columns and raw_labels["language"].fillna("").str.strip().ne("").any()
+    if co_ngon_ngu:
+        for ten, col in (("llm", "language_llm"), ("baseline", "language_base")):
+            acc = float((df["language_tay"] == df[col].fillna("").str.lower()).mean())
+            rows.append(dict(phuong_phap=ten, nhiem_vu="language", chi_so="accuracy", lop="", gia_tri=acc, n=n))
+    else:
+        print("  [bỏ qua] ngôn ngữ: bộ nhãn này không có cột language")
 
     # 3) khía cạnh (chỉ khi nhãn tay có điền)
     aspects = cfg.get("llm", {}).get("aspects", [])
@@ -203,8 +209,8 @@ def run(cfg):
 
     bang = pd.DataFrame(rows)
     bang["gia_tri"] = bang["gia_tri"].round(4)
-    bang.to_csv(out_dir / "llm_eval.csv", index=False, encoding="utf-8-sig")
-    pd.concat(conf).to_csv(out_dir / "llm_confusion.csv", index=False, encoding="utf-8-sig")
+    bang.to_csv(out_dir / f"llm_eval{hau_to}.csv", index=False, encoding="utf-8-sig")
+    pd.concat(conf).to_csv(out_dir / f"llm_confusion{hau_to}.csv", index=False, encoding="utf-8-sig")
 
     # 4) danh sách lỗi sentiment cho phân tích lỗi
     sai_llm = df["sentiment_llm"] != y
@@ -221,15 +227,53 @@ def run(cfg):
         if c.startswith("aspects_"):
             err[c] = err[c].apply(lambda s: ";".join(sorted(s)) if isinstance(s, set) else "")
     err["nguyen_nhan"] = ""  # nhóm tự đọc và ghi: mỉa mai, khen-chê lẫn lộn, câu ngắn, ...
-    err.to_csv(out_dir / "llm_errors.csv", index=False, encoding="utf-8-sig")
+    err.to_csv(out_dir / f"llm_errors{hau_to}.csv", index=False, encoding="utf-8-sig")
 
     # 5) so sánh LLM với baseline khi điểm sát nhau: so từng cặp review + khoảng tin cậy bootstrap
     so_sanh_cap(y, df["sentiment_llm"].fillna(""), df["sentiment_base"].fillna(""),
-                int(cfg.get("seed", 42)), int(ev.get("bootstrap", 1000)), out_dir / "llm_compare.csv")
+                int(cfg.get("seed", 42)), int(ev.get("bootstrap", 1000)), out_dir / f"llm_compare{hau_to}.csv")
 
     tom_tat = bang[(bang.nhiem_vu == "sentiment") & (bang.lop == "")].pivot(index="phuong_phap", columns="chi_so", values="gia_tri")
     print("  Sentiment (so với nhãn tay):")
     print(tom_tat.to_string())
     print(f"  Phân bố nhãn tay: {y.value_counts().to_dict()}")
-    print(f"  Ghi {out_dir / 'llm_eval.csv'}, {out_dir / 'llm_confusion.csv'}, "
-          f"{out_dir / 'llm_errors.csv'} ({len(err)} review sai)")
+    print(f"  Ghi {out_dir / f'llm_eval{hau_to}.csv'}, {out_dir / f'llm_confusion{hau_to}.csv'}, "
+          f"{out_dir / f'llm_errors{hau_to}.csv'} ({len(err)} review sai)")
+
+
+# ---------- hàm chính ----------
+def run(cfg):
+    ev = cfg.get("evaluate", {})
+    p_labels = Path(ev.get("labels", "data/samples/labels.csv"))
+    p_cham = Path(ev.get("labels_cham", "data/samples/labels_cham.csv"))
+    p_llm = Path(cfg.get("llm", {}).get("cache", "data/processed/llm_cache.jsonl"))
+    p_base = Path(ev.get("baseline", "data/processed/baseline.csv"))
+    out_dir = Path(cfg.get("paths", {}).get("reports", "reports"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    for p in (p_labels, p_llm, p_base):
+        if not p.exists():
+            print(f"  [bỏ qua] evaluate: chưa có {p}")
+            return
+
+    llm = chuan_hoa(pd.read_json(p_llm, lines=True, dtype={"review_id": str}), "llm")
+    base = chuan_hoa(pd.read_csv(p_base, dtype=str), "base")
+
+    print(f"  == Tập chỉnh ({p_labels}); baseline được xây trên tập này nên điểm baseline là điểm lạc quan")
+    cham_mot_bo(doc_nhan(p_labels), llm, base, cfg, out_dir, "")
+
+    if not p_cham.exists():
+        print(f"  [bỏ qua] tập chấm: chưa có {p_cham}")
+        return
+    raw = doc_nhan(p_cham)
+    note = raw["note"].fillna("").str.strip().str.lower() if "note" in raw.columns else pd.Series("", index=raw.index)
+    rong = note.eq("empty")
+    chua_gan = raw["sentiment"].fillna("").str.strip().eq("") & ~rong
+    if chua_gan.any():
+        print(f"  [bỏ qua] tập chấm ({p_cham}): còn {int(chua_gan.sum())}/{len(raw)} review chưa gán nhãn. "
+              "Gán đủ rồi chạy lại.")
+        return
+    if rong.any():
+        print(f"  Tập chấm: loại {int(rong.sum())} review rỗng (note = empty)")
+    print(f"\n  == Tập chấm ({p_cham}); baseline không được nhìn tập này khi xây")
+    cham_mot_bo(raw[~rong], llm, base, cfg, out_dir, "_cham")

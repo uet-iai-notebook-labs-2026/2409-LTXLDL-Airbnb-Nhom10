@@ -40,7 +40,7 @@ Thêm dòng cho đầy đủ thành viên. Mỗi thành viên cần hiểu và g
 
 Hướng dẫn dưới đây đã kiểm thử trên bản clone mới.
 
-- **Phiên bản Python:** 3.13.5
+- **Phiên bản Python:** 3.11.9 (ghi trong `.python-version`).
 - **Cài môi trường và thư viện** (thư viện ghim phiên bản trong `requirements.txt`):
 
   ```bash

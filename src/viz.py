@@ -2,10 +2,11 @@
 
 Không gian:  01_ban_do_vung.png, 02_kpi_theo_vung.png, 03_dang_ky_theo_vung.png
 Thời gian:   04_kpi3_theo_moc.png
-LLM:         05_llm_khia_canh.png, 06_kpi7_theo_vung.png, 07_llm_vs_baseline.png
+LLM:         05_llm_khia_canh.png, 06_kpi7_theo_vung.png, 07_llm_vs_baseline.png (tập chỉnh),
+             08_tap_cham_dung_theo_lop.png (tập chấm)
 
 Đầu vào: data/processed/kpi_all.csv (kpi.py), data/processed/qa/listings.csv.gz (qa.py),
-         data/processed/llm_cache.jsonl (llm.py), reports/llm_eval.csv (evaluate.py).
+         data/processed/llm_cache.jsonl (llm.py), reports/llm_eval.csv và reports/llm_confusion_cham.csv (evaluate.py).
 Thiếu tệp nào thì bỏ qua hình đó và in thông báo, không dừng pipeline.
 """
 from pathlib import Path
@@ -189,6 +190,54 @@ def llm_vs_baseline(ev, out):
     luu(fig, out)
 
 
+def dung_theo_lop(conf, out):
+    """Tập chấm: số review LLM và baseline đoán đúng, theo từng lớp cảm xúc.
+
+    Thanh dài = % đoán đúng trong lớp (để lớp ít review vẫn nhìn rõ); số trên thanh = đúng / tổng.
+    Đọc bảng nhầm lẫn reports/llm_confusion_cham.csv: số đúng của một lớp là ô nằm trên đường chéo.
+    """
+    lop = ["positive", "mixed", "negative"]
+    dem = {}
+    for pp in ("llm", "baseline"):
+        d = conf[conf["phuong_phap"] == pp].set_index("nhan_tay")
+        dem[pp] = {c: (int(d.loc[c, c]), int(d.loc[c, lop].sum())) for c in lop if c in d.index}
+    tong = {c: n for c, (_, n) in dem["llm"].items() if n > 0}
+    N = sum(tong.values())
+    if N == 0:
+        print("  [bỏ qua] 08: bảng nhầm lẫn của tập chấm trống"); return
+    da_so = max(tong, key=tong.get)
+
+    # nhóm thanh: cả tập trước, sau đó các lớp ít review (nơi hai phương pháp khác nhau), positive cuối
+    thu_tu = [c for c in ("mixed", "negative", "positive") if c in tong]
+    nhom = [("Cả tập", {pp: (sum(dem[pp][c][0] for c in thu_tu), N) for pp in dem})]
+    nhom += [(c.capitalize(), {pp: dem[pp][c] for pp in dem}) for c in thu_tu]
+
+    fig, ax = plt.subplots(figsize=(8, 0.75 * len(nhom) + 1.6))
+    h, khe = 0.2, 0.02  # bề dày thanh và khe trắng giữa hai thanh (đơn vị trục y)
+    for j, (pp, mau, ten) in enumerate((("llm", C1, "LLM (Gemini)"), ("baseline", C2, "Baseline (VADER + từ khoá)"))):
+        for i, (_, v) in enumerate(nhom):
+            dung, n = v[pp]
+            y = i + (j - 0.5) * (h + khe)
+            ax.barh(y, 100 * dung / n, height=h, color=mau, label=ten if i == 0 else None)
+            ax.text(100 * dung / n + 1, y, f"{dung}/{n}", va="center", fontsize=8.5, color=CHU)
+    ax.set_yticks(range(len(nhom)))
+    ax.set_yticklabels([f"{ten} ({v['llm'][1]} review)" for ten, v in nhom])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 112)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
+    ax.set_xlabel("% review đoán đúng trong lớp")
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=9)
+    ax.set_title(f"Số trên thanh = review đoán đúng / tổng. Đoán bừa (mọi review = {da_so}) đúng {tong[da_so]}/{N}.",
+                 loc="left", fontsize=9, fontweight="normal", color=CHU_PHU, pad=24)
+    fig.suptitle("Tập chấm: LLM và baseline đoán đúng bao nhiêu review, theo từng lớp cảm xúc",
+                 x=0.01, ha="left", fontweight="bold", fontsize=10.5)
+    fig.tight_layout()
+    chu_thich_nguon(fig, "Tập chấm data/samples/labels_cham.csv: review nhóm tự chọn, baseline không được xây trên tập này.")
+    luu(fig, out)
+
+
 # ---------- hàm chính ----------
 def run(cfg):
     out = Path("figures"); out.mkdir(exist_ok=True)
@@ -224,3 +273,9 @@ def run(cfg):
         llm_vs_baseline(pd.read_csv(p_eval), out / "07_llm_vs_baseline.png")
     else:
         print(f"  [bỏ qua] 07: chưa có {p_eval}")
+
+    p_conf_cham = p_eval.parent / "llm_confusion_cham.csv"
+    if p_conf_cham.exists():
+        dung_theo_lop(pd.read_csv(p_conf_cham), out / "08_tap_cham_dung_theo_lop.png")
+    else:
+        print(f"  [bỏ qua] 08: chưa có {p_conf_cham} (tập chấm chưa được chấm)")

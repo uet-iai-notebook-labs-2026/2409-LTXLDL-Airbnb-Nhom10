@@ -1,11 +1,11 @@
 ﻿chi_so,gia_tri,ghi_chu
 so_review_mau,1000.0,review trong llm_cache.jsonl
-ky_tu_moi_token,4.0,mặc định 4.0 ký tự/token (không gọi API)
-token_vao_tb_moi_review,427.7,prompt + schema JSON
-token_ra_tb_moi_review,27.7,JSON kết quả
+ky_tu_moi_token,3.8,đo bằng count_tokens trên 20 prompt
+token_vao_tb_moi_review,450.4,prompt + schema JSON
+token_ra_tb_moi_review,29.1,JSON kết quả
 so_review_thanh_pho,989898.0,đếm từ data/raw/2026-06-14/reviews.csv.gz (bỏ review rỗng)
-tong_token_vao_thanh_pho,423370960.0,
-tong_token_ra_thanh_pho,27394190.0,
+tong_token_vao_thanh_pho,445840892.0,
+tong_token_ra_thanh_pho,28848105.0,
 so_lan_goi_api,989898.0,1 review = 1 lần gọi (src/llm.py)
 thoi_gian_gio_voi_sleep,1374.9,5.0 giây giữa 2 lần gọi (llm.sleep_s)
-chi_phi_usd_goi_tra_phi,195.5,"giá vào 0.3, ra 2.5 USD/1 triệu token; nguồn: Gemini 3.5 Flash-Lite, gói trả phí, theo eesel.ai (22/07/2026); cần đối chiếu ai.google.dev/gemini-api/docs/pricing"
+chi_phi_usd_goi_tra_phi,205.87,"giá vào 0.3, ra 2.5 USD/1 triệu token; nguồn: Gemini 3.5 Flash-Lite theo eesel.ai (22/07/2026); trang giá chính thức ai.google.dev/gemini-api/docs/pricing (tra 19/11/2026) chưa niêm yết model này"
