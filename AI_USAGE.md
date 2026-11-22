@@ -8,13 +8,13 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 
 ## 1. Tổng hợp
 
-| Thành viên       | Công cụ AI     | Dùng vào việc gì                                                                                                                                                       | Tệp liên quan                                                                                                   |
-| ---------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Nguyễn Thảo Ly   | Claude         | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`, `evaluate`; README; viết nháp test             | `run_pipeline.py`, `src/download.py`, `configs/`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, `tests/` |
-| Nguyễn Anh Minh  | Copilot vscode | Debug, hỗ trợ thống nhất định dạng giữa các file                                                                                                                       | `src/llm.py`, `src/llm_client.py`, `src/llm_schema.py`, `src/llm_cache.py`, `scripts/xuat_review.py`            |
-| Lương Thị Trà My | Claude         | Tái cấu trúc kpi.py (đọc cấu hình, sửa mẫu số KPI 3); hỗ trợ tổng hợp định nghĩa KPI, kiểm tra biểu đồ và phác thảo báo cáo; check 'viz.py' của Bình; biên tập báo cáo | `src/kpi.py`, `reports/report.pdf`, `data/processed/kpi_all.csv`,                                               |
-| Phan Thị Bình    | Claude         | Gợi ý danh sách luật QA; viết nháp `qa.py`, `viz.py`; kiểm tra dữ liệu sau tải; bổ sung hình 08 (tập chấm)                                                             | `src/qa.py`, `reports/qa_report.csv`, `configs/new-york-city.yaml`, `src/viz.py`, `figures/`                    |
-| Trần Đức Hiếu    | Deepseek       | Tối ưu baseline, hiểu biết evaluate.py                                                                                                                                 | `src/baseline.py`, `data/samples/labels.csv`, `data/samples/labels_cham.csv, `src/evaluate.py`                  |
+| Thành viên       | Công cụ AI     | Dùng vào việc gì                                                                                                                                                       | Tệp liên quan                                                                                                              |
+| ---------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Nguyễn Thảo Ly   | Claude         | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`, `evaluate`; README; viết nháp test             | `run_pipeline.py`, `src/download.py`, `configs/`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, `tests/`            |
+| Nguyễn Anh Minh  | Copilot vscode | Debug, hỗ trợ thống nhất định dạng giữa các file                                                                                                                       | `src/llm.py`, `src/llm_client.py`, `src/llm_schema.py`, `src/llm_cache.py`, `scripts/xuat_review.py`                       |
+| Lương Thị Trà My | Claude         | Tái cấu trúc kpi.py (đọc cấu hình, sửa mẫu số KPI 3); hỗ trợ tổng hợp định nghĩa KPI, kiểm tra biểu đồ và phác thảo báo cáo; check 'viz.py' của Bình; biên tập báo cáo | `src/kpi.py`, `reports/report.pdf`, `data/processed/kpi_all.csv`,                                                          |
+| Phan Thị Bình    | Claude         | Gợi ý danh sách luật QA; viết nháp `qa.py`, `viz.py`; kiểm tra dữ liệu sau tải; bổ sung hình 08 (tập chấm)                                                             | `src/qa.py`, `reports/qa_report.csv`, `configs/new-york-city.yaml`, `src/viz.py`, `figures/`, `reports/tu_dien_du_lieu.md` |
+| Trần Đức Hiếu    | Deepseek       | Tối ưu baseline, hiểu biết evaluate.py                                                                                                                                 | `src/baseline.py`, `data/samples/labels.csv`, `data/samples/labels_cham.csv, `src/evaluate.py`                             |
 
 ## 2. Chi tiết từng thành viên
 
@@ -27,6 +27,7 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
   3. "Check evaluate.py chấm LLM và baseline trên 100 nhãn tay: accuracy, macro-F1, bảng nhầm lẫn, McNemar, bootstrap" → `src/evaluate.py`
   4. "Ước tính chi phí nếu chạy LLM cho toàn bộ review của thành phố" → `src/chi_phi.py`
   5. "Viết test pytest cho evaluate, baseline, kpi, qa, download trên dữ liệu nhỏ có đáp án tính tay được" → `tests/`
+  6. "Viết từ điển dữ liệu từ các tệp kết quả và qa_report.csv" → `reports/tu_dien_du_lieu.md` (nhóm đối chiếu tên cột với tệp thật)
 - **AI sai ở đâu và nhóm phát hiện thế nào:**
   - Mốc 2025-09-01 bị Inside Airbnb gỡ (HTTP 403); bản đầu của `download.py` dừng hẳn. Sửa để dùng lại dữ liệu đã lọc có trong repo.
   - Bảng gợi ý từ khoá khía cạnh: `fee` khớp bên trong `coffee`, dấu nháy cong `’` trong "wasn’t" không được nhận, không hiểu phủ định ("could not hear any street noise" bị gợi ý là chê `do_on`). Phát hiện khi đọc kết quả mẫu; người gán nhãn tự sửa.
@@ -73,6 +74,7 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
   3. "Kiểm tra qa.py sau khi sửa và đối chiếu với danh sách luật" → `src/qa.py`, `reports/qa_report.csv`
   4. "Gợi ý cách vẽ hình theo thời gian, không gian và LLM từ `kpi_all.csv`" → `src/viz.py`, `figures/`
   5. "Vẽ thêm hình số review đoán đúng của baseline với LLM trên tập chấm để dễ giải thích hơn" → src/viz.py (hàm dung_theo_lop)
+  6. "Viết từ điển dữ liệu từ các tệp kết quả và qa_report.csv" → `reports/tu_dien_du_lieu.md` (nhóm đối chiếu tên cột với tệp thật)
 - **AI sai ở đâu và phát hiện thế nào:**
   - Luật R02 bản đầu loại review lặp giữa các mốc, khiến 3 mốc đầu mất hết review và KPI 7 "sau" về 0. Nhóm phát hiện khi đọc `qa_report.csv`; sửa R02 thành chỉ gắn cờ, mỗi mốc giữ đủ review có `date ≤ mốc`.
   - Luật O04 bản đầu dùng ranh giới vùng tự suy từ dữ liệu; đổi sang 8 vùng chính thức theo sheet «Vùng» và đưa vào config.
