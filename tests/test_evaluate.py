@@ -1,36 +1,57 @@
-"""Kiểm tra nguyên tắc 'gắn cờ, không xoá' của src/qa.py."""
+"""Kiểm tra các công thức chấm điểm trong src/evaluate.py bằng ví dụ tính tay."""
 import pandas as pd
+import pytest
 
-from src.qa import ap_luat, kpi6_gia_trung_vi
+from src.evaluate import chi_so_khia_canh, chi_so_phan_lop, doc_khia_canh, mcnemar_chinh_xac
 
-
-def bang_mau():
-    return pd.DataFrame({"snapshot": "2026-06-14", "price_num": [100.0, 200.0, 300.0, 9000.0]})
-
-
-def luat(hanh_dong):
-    return dict(ma="O02", ten="Giá ngoại lai", bang="listings", dieu_kien="giá > ngưỡng",
-                ly_do="kéo lệch trung vị", hanh_dong=hanh_dong, kpi=kpi6_gia_trung_vi,
-                mask=lambda df: df["price_num"] > 1000)
+LABELS = ["positive", "mixed", "negative"]
 
 
-def chay(hanh_dong):
-    df = bang_mau()
-    r = luat(hanh_dong)
-    r["mask"] = r["mask"](df)
-    return ap_luat(df, [r])
+def test_accuracy_va_macro_f1_tinh_tay():
+    y_true = pd.Series(["positive", "positive", "mixed", "negative"])
+    y_pred = pd.Series(["positive", "mixed", "mixed", "positive"])
+    acc, macro, rows = chi_so_phan_lop(y_true, y_pred, LABELS)
+    assert acc == 0.5                       # đúng 2/4 review
+    f1 = {r["lop"]: r["f1"] for r in rows}
+    assert f1["positive"] == pytest.approx(0.5)      # P = 1/2, R = 1/2
+    assert f1["mixed"] == pytest.approx(2 / 3)       # P = 1/2, R = 1/1
+    assert f1["negative"] == 0.0                     # không đoán trúng review nào
+    assert macro == pytest.approx((0.5 + 2 / 3 + 0) / 3)
 
 
-def test_gan_co_giu_nguyen_so_dong():
-    df, bc = chay("gắn cờ")
-    assert len(df) == 4                       # không xoá dòng nào
-    assert df["qa_O02"].tolist() == [False, False, False, True]
-    assert bc[0]["so_dong_vi_pham"] == 1
-    assert bc[0]["kpi_truoc"] == 250.0         # trung vị khi còn giá 9000
-    assert bc[0]["kpi_sau"] == 200.0           # trung vị khi bỏ dòng vi phạm
+def test_doan_bua_cao_accuracy_nhung_thap_macro_f1():
+    """Như tập chỉnh 92/6/2: luôn đoán positive được accuracy 0,92 nhưng macro-F1 chỉ 0,319."""
+    y_true = pd.Series(["positive"] * 92 + ["mixed"] * 6 + ["negative"] * 2)
+    y_pred = pd.Series(["positive"] * 100)
+    acc, macro, _ = chi_so_phan_lop(y_true, y_pred, LABELS)
+    assert acc == pytest.approx(0.92)
+    assert macro == pytest.approx(0.3194, abs=1e-4)
 
 
-def test_luat_loai_moi_xoa_dong():
-    df, bc = chay("loại")
-    assert len(df) == 3
-    assert bc[0]["so_dong_sau"] == 3
+def test_chi_so_khia_canh():
+    gold = [{"do_on"}, {"do_on", "sach_se"}, set(), {"vi_tri"}]
+    pred = [{"do_on"}, set(), {"do_on"}, {"vi_tri"}]
+    r = chi_so_khia_canh(gold, pred, "do_on")
+    assert (r["tp"], r["fp"], r["fn"]) == (1, 1, 1)
+    assert r["f1"] == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize("a, b, p", [
+    (0, 0, 1.0),            # không có review bất đồng
+    (3, 4, 1.0),            # tập chỉnh: gần như ngang nhau
+    (15, 7, 0.1338),        # tập chấm: chưa đạt mức 5%
+    (10, 0, 0.002),         # khác biệt rõ
+])
+def test_mcnemar(a, b, p):
+    assert mcnemar_chinh_xac(a, b) == pytest.approx(p, abs=1e-3)
+
+
+@pytest.mark.parametrize("v, ky_vong", [
+    ("do_on;sach_se", {"do_on", "sach_se"}),
+    ("['do_on', 'vi_tri']", {"do_on", "vi_tri"}),
+    (["chu_nha"], {"chu_nha"}),
+    (float("nan"), set()),
+    ("", set()),
+])
+def test_doc_khia_canh(v, ky_vong):
+    assert doc_khia_canh(v) == ky_vong
