@@ -83,9 +83,10 @@ Hướng dẫn dưới đây đã kiểm thử trên bản clone mới.
   | Kết quả LLM                            | `data/processed/llm_cache.jsonl`                                              | `src/llm.py`      |
   | Ước tính chi phí LLM cho cả thành phố  | `reports/llm_cost.csv`                                                        | `src/chi_phi.py`  |
   | Kết quả baseline (không dùng LLM)      | `data/processed/baseline.csv`                                                 | `src/baseline.py` |
-  | Chấm LLM và baseline trên tập chỉnh    | `reports/llm_eval.csv`, `llm_confusion.csv`, `llm_errors.csv`, `llm_compare.csv` | `src/evaluate.py` |
-  | Chấm LLM và baseline trên tập chấm     | `reports/llm_eval_cham.csv`, `llm_confusion_cham.csv`, `llm_errors_cham.csv`, `llm_compare_cham.csv` | `src/evaluate.py` |
-  | Nhãn tay                               | tập chỉnh `data/samples/labels.csv`, tập chấm `data/samples/labels_cham.csv` (mỗi tập 100 review) | nhóm gán tay |
+  | Chấm trên tập chỉnh (100 nhãn tay của đề) | `reports/llm_eval.csv`, `reports/llm_confusion.csv`, `reports/llm_errors.csv`, `reports/llm_compare.csv` | `src/evaluate.py` |
+  | Chấm trên tập chấm (100 review khó, nhóm tự gán) | `reports/llm_eval_cham.csv`, `reports/llm_confusion_cham.csv`, `reports/llm_errors_cham.csv`, `reports/llm_compare_cham.csv` | `src/evaluate.py` |
+  | Nhãn tay – tập chỉnh                   | `data/samples/labels.csv`                                                     | nhóm gán tay      |
+  | Nhãn tay – tập chấm                    | `data/samples/labels_cham.csv`                                                | nhóm gán tay      |
   | KPI                                    | `data/processed/kpi_all.csv`                                                  | `src/kpi.py`      |
   | Hình                                   | `figures/`                                                                    | `src/viz.py`      |
   | Báo cáo                                | `reports/report.pdf`                                                          | nhóm viết         |
