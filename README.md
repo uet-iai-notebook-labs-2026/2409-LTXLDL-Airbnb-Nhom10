@@ -77,22 +77,23 @@ Hướng dẫn dưới đây đã kiểm thử trên bản clone mới.
 
 - **Các tệp kết quả để đối chiếu:**
 
-  | Nội dung                                         | Tệp                                                                                                                          | Tạo bởi                           |
-  | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-  | Kiểm tra số dòng sau khi lọc                     | `reports/data_check.csv`                                                                                                     | `src/download.py`                 |
-  | Dữ liệu đã lọc theo ID của nhóm                  | `data/processed/filtered/<mốc>/{listings,calendar,reviews}.csv.gz`                                                           | `src/download.py`                 |
-  | QA                                               | `reports/qa_report.csv`; dữ liệu sau QA trong `data/processed/qa/`                                                           | `src/qa.py`                       |
-  | Kết quả LLM                                      | `data/processed/llm_cache.jsonl`                                                                                             | `src/llm.py`                      |
-  | Ước tính chi phí LLM cho cả thành phố            | `reports/llm_cost.csv`                                                                                                       | `src/chi_phi.py`                  |
-  | Kết quả baseline (không dùng LLM)                | `data/processed/baseline.csv`                                                                                                | `src/baseline.py`                 |
-  | Chấm trên tập chỉnh (100 nhãn tay của đề)        | `reports/llm_eval.csv`, `reports/llm_confusion.csv`, `reports/llm_errors.csv`, `reports/llm_compare.csv`                     | `src/evaluate.py`                 |
-  | Chấm trên tập chấm (100 review khó, nhóm tự gán) | `reports/llm_eval_cham.csv`, `reports/llm_confusion_cham.csv`, `reports/llm_errors_cham.csv`, `reports/llm_compare_cham.csv` | `src/evaluate.py`                 |
-  | Nhãn tay – tập chỉnh                             | `data/samples/labels.csv`                                                                                                    | nhóm gán tay                      |
-  | Nhãn tay – tập chấm                              | `data/samples/labels_cham.csv`                                                                                               | nhóm gán tay                      |
-  | KPI                                              | `data/processed/kpi_all.csv`                                                                                                 | `src/kpi.py`                      |
-  | Hình                                             | `figures/`                                                                                                                   | `src/viz.py`                      |
-  | Kiểm thử                                         | `tests/`                                                                                                                     | nhóm (chạy `python -m pytest -q`) |
-  | Báo cáo                                          | `reports/report.pdf`                                                                                                         | nhóm viết                         |
+  | Nội dung                                                  | Tệp                                                                                                                          | Tạo bởi                           |
+  | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+  | Kiểm tra số dòng sau khi lọc                              | `reports/data_check.csv`                                                                                                     | `src/download.py`                 |
+  | Dữ liệu đã lọc theo ID của nhóm                           | `data/processed/filtered/<mốc>/{listings,calendar,reviews}.csv.gz`                                                           | `src/download.py`                 |
+  | QA                                                        | `reports/qa_report.csv`; dữ liệu sau QA trong `data/processed/qa/`                                                           | `src/qa.py`                       |
+  | Kết quả LLM                                               | `data/processed/llm_cache.jsonl`                                                                                             | `src/llm.py`                      |
+  | Ước tính chi phí LLM cho cả thành phố                     | `reports/llm_cost.csv`                                                                                                       | `src/chi_phi.py`                  |
+  | Kết quả baseline (không dùng LLM)                         | `data/processed/baseline.csv`                                                                                                | `src/baseline.py`                 |
+  | Chấm trên tập chỉnh (100 nhãn tay của đề)                 | `reports/llm_eval.csv`, `reports/llm_confusion.csv`, `reports/llm_errors.csv`, `reports/llm_compare.csv`                     | `src/evaluate.py`                 |
+  | Chấm trên tập chấm (100 review khó, nhóm tự gán)          | `reports/llm_eval_cham.csv`, `reports/llm_confusion_cham.csv`, `reports/llm_errors_cham.csv`, `reports/llm_compare_cham.csv` | `src/evaluate.py`                 |
+  | Nhãn tay – tập chỉnh                                      | `data/samples/labels.csv`                                                                                                    | nhóm gán tay                      |
+  | Nhãn tay – tập chấm                                       | `data/samples/labels_cham.csv`                                                                                               | nhóm gán tay                      |
+  | KPI                                                       | `data/processed/kpi_all.csv`                                                                                                 | `src/kpi.py`                      |
+  | Hình                                                      | `figures/`                                                                                                                   | `src/viz.py`                      |
+  | Kiểm thử                                                  | `tests/`                                                                                                                     | nhóm (chạy `python -m pytest -q`) |
+  | Từ điển dữ liệu (ý nghĩa từng cột, cờ QA, định nghĩa KPI) | `reports/tu_dien_du_lieu.md`                                                                                                 | nhóm viết                         |
+  | Báo cáo                                                   | `reports/report.pdf`                                                                                                         | nhóm viết                         |
 
 ## Lưu ý khi làm bài
 
