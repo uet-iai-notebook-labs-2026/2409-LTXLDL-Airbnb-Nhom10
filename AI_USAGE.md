@@ -11,9 +11,9 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 
 | Thành viên | Công cụ AI | Dùng vào việc gì | Tệp liên quan |
 | --- | --- | --- | --- |
-| Nguyễn Thảo Ly | Claude | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`, `evaluate`; README; nháp báo cáo | `run_pipeline.py`, `src/download.py`, `configs/`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, |
+| Nguyễn Thảo Ly | Claude | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`, `evaluate`; README | `run_pipeline.py`, `src/download.py`, `configs/`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, |
 | Nguyễn Anh Minh | Copilot vscode | Debug, hỗ trợ thống nhất định dạng giữa các file | `src/llm.py`, `src/llm_client.py`, `src/llm_schema.py`, `src/llm_cache.py`, `scripts/xuat_review.py` |
-| Lương Thị Trà My | Claude | Tái cấu trúc kpi.py (đọc cấu hình, sửa mẫu số KPI 3); hỗ trợ tổng hợp định nghĩa KPI, kiểm tra biểu đồ và phác thảo báo cáo; check 'viz.py' của Bình lượt 1 | `src/kpi.py`, `reports/report.pdf`, `data/processed/kpi_all.csv`,  |
+| Lương Thị Trà My | Claude | Tái cấu trúc kpi.py (đọc cấu hình, sửa mẫu số KPI 3); hỗ trợ tổng hợp định nghĩa KPI, kiểm tra biểu đồ và phác thảo báo cáo; check 'viz.py' của Bình; biên tập báo cáo | `src/kpi.py`, `reports/report.pdf`, `data/processed/kpi_all.csv`,  |
 | Phan Thị Bình | Claude | Gợi ý danh sách luật QA; viết nháp `qa.py`, `viz.py`; kiểm tra dữ liệu sau tải; bổ sung hình 08 (tập chấm) | `src/qa.py`, `reports/qa_report.csv`, `configs/new-york-city.yaml`, `src/viz.py`, `figures/` |
 | Trần Đức Hiếu | Deepseek | Tối ưu baseline, hiểu biết evaluate.py | `src/baseline.py`, `data/samples/labels.csv`, `data/samples/labels_cham.csv, `src/evaluate.py` |
 
@@ -109,7 +109,12 @@ Cả 2 tập chỉnh và chấm đều được chia 5 (mỗi người 20 review
 
 ## 4. Báo cáo
 
-Bản nháp `reports/report.pdf` do mỗi thành viên tự viết phần của mình, sau đó Claude tổng hợp lại.
-Bản báo cáo chính thức được nhóm trưởng check lại kỹ từng phần.
+Bản nháp `reports/report.pdf` do mỗi thành viên tự nháp phần của mình, sau đó Lương Thị Trà My tổng hợp lại (dùng claude để rà lỗi và biên tập lại báo cáo).
+Bản báo cáo chính thức được nhóm trưởng check lại kỹ từng phần và nhờ Claude rút ngắn lại còn đúng 10 trang nội dung như yêu cầu của đề.
 
-TODO: ghi ai biên tập, phần nào nhóm viết lại.
+Cụ thể: 
+1. Nguyễn Thảo Ly: Mục I (khách hàng và câu hỏi), Mục II (dữ liệu, tải và lọc, quy trình một lệnh), Mục VI (khuyến nghị cho OSE), Mục VIII (phân công và khai báo sử dụng AI).
+2. Phan Thị Bình: Mục III (kiểm tra chất lượng dữ liệu).
+3. Lương Thị Trà My: Mục IV (KPI và phát hiện), Mục VII (hạn chế của dữ liệu, phương pháp và kết quả); dàn trang và xuất PDF.
+4. Nguyễn Anh Minh: Mục V.1 (thiết lập LLM) và V.3 (phân tích lỗi).
+5. Trần Đức Hiếu: Mục V.2 (so sánh LLM và baseline trên nhãn tay) và V.4 (chi phí nếu chạy cho cả thành phố).
