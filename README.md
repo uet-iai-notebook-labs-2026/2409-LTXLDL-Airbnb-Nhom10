@@ -71,7 +71,7 @@ Hướng dẫn dưới đây đã kiểm thử trên bản clone mới.
   python run_pipeline.py --config configs/new-york-city.yaml
   ```
 
-  Thêm `--skip-llm` để không gọi API và dùng kết quả LLM đã lưu trong `data/processed/llm_cache.jsonl`. Lần chạy đầu tự tải khoảng 700 MB dữ liệu thô từ Inside Airbnb vào `data/raw/` (không commit).
+  Thêm `--skip-llm` để không gọi API và dùng kết quả LLM đã lưu trong `data/processed/llm_cache.jsonl`. Repo đã kèm dữ liệu đã lọc theo ID của nhóm trong `data/processed/filtered/`, pipeline tự dùng lại nên không cần tải dữ liệu thô. Mốc 2025-09-01 đã bị Inside Airbnb gỡ khỏi trang công khai, vì vậy không chạy `--force` cho mốc này.
 
 - **Các tệp kết quả để đối chiếu:**
 
@@ -81,9 +81,12 @@ Hướng dẫn dưới đây đã kiểm thử trên bản clone mới.
   | Dữ liệu đã lọc theo ID của nhóm        | `data/processed/filtered/<mốc>/{listings,calendar,reviews}.csv.gz`            | `src/download.py` |
   | QA                                     | `reports/qa_report.csv`; dữ liệu sau QA trong `data/processed/qa/`            | `src/qa.py`       |
   | Kết quả LLM                            | `data/processed/llm_cache.jsonl`                                              | `src/llm.py`      |
+  | Ước tính chi phí LLM cho cả thành phố  | `reports/llm_cost.csv`                                                        | `src/chi_phi.py`  |
   | Kết quả baseline (không dùng LLM)      | `data/processed/baseline.csv`                                                 | `src/baseline.py` |
-  | Chấm LLM và baseline trên 100 nhãn tay | `reports/llm_eval.csv`, `reports/llm_confusion.csv`, `reports/llm_errors.csv` | `src/evaluate.py` |
-  | Nhãn tay                               | `data/samples/labels.csv`                                                     | nhóm gán tay      |
+  | Chấm trên tập chỉnh (100 nhãn tay của đề) | `reports/llm_eval.csv`, `reports/llm_confusion.csv`, `reports/llm_errors.csv`, `reports/llm_compare.csv` | `src/evaluate.py` |
+  | Chấm trên tập chấm (100 review khó, nhóm tự gán) | `reports/llm_eval_cham.csv`, `reports/llm_confusion_cham.csv`, `reports/llm_errors_cham.csv`, `reports/llm_compare_cham.csv` | `src/evaluate.py` |
+  | Nhãn tay – tập chỉnh                   | `data/samples/labels.csv`                                                     | nhóm gán tay      |
+  | Nhãn tay – tập chấm                    | `data/samples/labels_cham.csv`                                                | nhóm gán tay      |
   | KPI                                    | `data/processed/kpi_all.csv`                                                  | `src/kpi.py`      |
   | Hình                                   | `figures/`                                                                    | `src/viz.py`      |
   | Báo cáo                                | `reports/report.pdf`                                                          | nhóm viết         |

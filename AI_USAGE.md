@@ -11,11 +11,11 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 
 | Thành viên | Công cụ AI | Dùng vào việc gì | Tệp liên quan |
 | --- | --- | --- | --- |
-| Nguyễn Thảo Ly | Claude | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`, `evaluate`; README; nháp báo cáo | `run_pipeline.py`, `src/download.py`, `configs/`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, |
+| Nguyễn Thảo Ly | Claude | Khung repo, tải và lọc dữ liệu, tự kiểm tra, pipeline một lệnh; viết nháp `chi_phi.py`; rà lỗi `baseline.py`, `kpi.py`, `evaluate`; README | `run_pipeline.py`, `src/download.py`, `configs/`, `src/chi_phi.py`, `README.md`, `reports/report.pdf`, |
 | Nguyễn Anh Minh | Copilot vscode | Debug, hỗ trợ thống nhất định dạng giữa các file | `src/llm.py`, `src/llm_client.py`, `src/llm_schema.py`, `src/llm_cache.py`, `scripts/xuat_review.py` |
-| Lương Thị Trà My | Claude | Tái cấu trúc kpi.py (đọc cấu hình, sửa mẫu số KPI 3); hỗ trợ tổng hợp định nghĩa KPI, kiểm tra biểu đồ và phác thảo báo cáo; check 'viz.py' của Bình lượt 1 | `src/kpi.py`, `reports/report.pdf`, `data/processed/kpi_all.csv`,  |
-| Phan Thị Bình | Claude | Gợi ý danh sách luật QA; viết nháp `qa.py`, `viz.py`; kiểm tra dữ liệu sau tải | `src/qa.py`, `reports/qa_report.csv`, `configs/new-york-city.yaml`, `src/viz.py`, `figures/` |
-| Trần Đức Hiếu | Deepseek | Tối ưu baseline, hiểu biết về evaluate.py | `src/baseline.py`, `data/samples/labels.csv`, `src/evaluate.py` |
+| Lương Thị Trà My | Claude | Tái cấu trúc kpi.py (đọc cấu hình, sửa mẫu số KPI 3); hỗ trợ tổng hợp định nghĩa KPI, kiểm tra biểu đồ và phác thảo báo cáo; check 'viz.py' của Bình; biên tập báo cáo | `src/kpi.py`, `reports/report.pdf`, `data/processed/kpi_all.csv`,  |
+| Phan Thị Bình | Claude | Gợi ý danh sách luật QA; viết nháp `qa.py`, `viz.py`; kiểm tra dữ liệu sau tải; bổ sung hình 08 (tập chấm) | `src/qa.py`, `reports/qa_report.csv`, `configs/new-york-city.yaml`, `src/viz.py`, `figures/` |
+| Trần Đức Hiếu | Deepseek | Tối ưu baseline, hiểu biết evaluate.py | `src/baseline.py`, `data/samples/labels.csv`, `data/samples/labels_cham.csv, `src/evaluate.py` |
 
 ## 2. Chi tiết từng thành viên
 
@@ -25,8 +25,8 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 - **Prompt then chốt (vào tệp nào):**
   1. "Hướng dẫn download.py tải 3 tệp mỗi mốc, lọc theo danh sách ID, tự kiểm tra với số trong sheet" → `src/download.py`
   2. "Nối các bước thành một lệnh, có `--skip-llm`, `--force`, `--steps`" → `run_pipeline.py`
-  4. "Check evaluate.py chấm LLM và baseline trên 100 nhãn tay: accuracy, macro-F1, bảng nhầm lẫn, McNemar, bootstrap" → `src/evaluate.py`
-  5. "Ước tính chi phí nếu chạy LLM cho toàn bộ review của thành phố" → `src/chi_phi.py`
+  3. "Check evaluate.py chấm LLM và baseline trên 100 nhãn tay: accuracy, macro-F1, bảng nhầm lẫn, McNemar, bootstrap" → `src/evaluate.py`
+  4. "Ước tính chi phí nếu chạy LLM cho toàn bộ review của thành phố" → `src/chi_phi.py`
 - **AI sai ở đâu và nhóm phát hiện thế nào:**
   - Mốc 2025-09-01 bị Inside Airbnb gỡ (HTTP 403); bản đầu của `download.py` dừng hẳn. Sửa để dùng lại dữ liệu đã lọc có trong repo.
   - Bảng gợi ý từ khoá khía cạnh: `fee` khớp bên trong `coffee`, dấu nháy cong `’` trong "wasn’t" không được nhận, không hiểu phủ định ("could not hear any street noise" bị gợi ý là chê `do_on`). Phát hiện khi đọc kết quả mẫu; người gán nhãn tự sửa.
@@ -59,7 +59,7 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
   2. "Tính KPI 3 bằng cách chia cho số ngày thực tế có trong cửa sổ 90 ngày tính từ mốc" → `src/kpi.py`
   3. "Tính toán KPI 1–7 trên tập dữ liệu đã qua kiểm định chất lượng (QA)" → `src/kpi.py`
 - **AI sai ở đâu và phát hiện thế nào:**
-  - Sai lệch mẫu số của KPI 3: Mã nguồn do AI đề xuất ban đầu chia cố định cho 90 ngày. Tuy nhiên, tại mốc 2025-09-01, calendar trong cửa sổ thời gian chỉ có 89 ngày (bắt đầu từ 2025-09-02), dẫn đến sai lệch kết quả. Lỗi được thành viên Ly phát hiện khi rà soát dòng 177 của tệp src/kpi.py và đã được khắc phục bằng cách chuyển mẫu số sang số ngày thực tế có trong dữ liệu.
+  - Sai lệch mẫu số của KPI 3: Mã nguồn do AI đề xuất ban đầu chia cố định cho 90 ngày. Tuy nhiên, tại mốc 2025-09-01, calendar trong cửa sổ thời gian chỉ có 89 ngày (bắt đầu từ 2025-09-02), dẫn đến sai lệch kết quả. Lỗi được thành viên Ly phát hiện khi rà soát lại và đã được khắc phục bằng cách chuyển mẫu số sang số ngày thực tế có trong dữ liệu.
   - Điều chỉnh nhận định về KPI 1: Cách diễn đạt ban đầu nhận định các căn nguyên căn có thời gian thuê tối thiểu dưới 30 đêm là "trái luật" là quá mạnh và thiếu cơ sở pháp lý tuyệt đối. Nhóm đã điều chỉnh về đúng bản chất dữ liệu là "dấu hiệu rủi ro cao nhất, không đủ cơ sở để kết luận vi phạm". Cụ thể, tại mốc 06/2026, trong 172 listings dưới 30 đêm có 68 trường hợp thuộc diện OSE, 102 trường hợp miễn trừ và 2 trường hợp khuyết thông tin. Đồng thời, KPI 2 được giữ vai trò bổ trợ song song chứ không thay thế KPI 1.
 - **Kiểm chứng:** Kết quả KPI 3 tính từ dữ liệu calendar được đối chiếu chéo với trường availability_90 thông qua tệp data/processed/kpi_all.csv. Mức chênh lệch ghi nhận theo từng mốc thời gian gồm: 09/2025 (+0,21 điểm % sau làm tròn; +0,20 điểm % chưa làm tròn), 12/2025 (+0,07 điểm %), 03/2026 (+0,01 điểm %) và 06/2026 (+0,07 điểm %).
 
@@ -71,6 +71,7 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
   2. "Hỗ trợ viết nháp hàm gắn cờ `qa_<mã>` và tính KPI trước/sau cho từng luật, ngưỡng đọc từ config" → `src/qa.py`, `configs/new-york-city.yaml`
   3. "Kiểm tra qa.py sau khi sửa và đối chiếu với danh sách luật" → `src/qa.py`, `reports/qa_report.csv`
   4. "Gợi ý cách vẽ hình theo thời gian, không gian và LLM từ `kpi_all.csv`" → `src/viz.py`, `figures/`
+  5. "Vẽ thêm hình số review đoán đúng của baseline với LLM trên tập chấm để dễ giải thích hơn" → src/viz.py (hàm dung_theo_lop)
 - **AI sai ở đâu và phát hiện thế nào:**
   - Luật R02 bản đầu loại review lặp giữa các mốc, khiến 3 mốc đầu mất hết review và KPI 7 "sau" về 0. Nhóm phát hiện khi đọc `qa_report.csv`; sửa R02 thành chỉ gắn cờ, mỗi mốc giữ đủ review có `date ≤ mốc`.
   - Luật O04 bản đầu dùng ranh giới vùng tự suy từ dữ liệu; đổi sang 8 vùng chính thức theo sheet «Vùng» và đưa vào config.
@@ -86,29 +87,34 @@ Nhóm DSE2049-C02-G10-new-york-city dùng trợ lý AI theo chế độ cho phé
 - **Prompt then chốt (vào tệp nào):**
   1. "Làm sao để sửa hàm baseline_one trong src/baseline.py để nó không bị đánh lừa bởi các câu khen chê lẫn lộn và không đoán quá nhiều Positive?" → src/baseline.py
   2. "Làm sao để tính Accuracy và Macro-F1 so sánh giữa Baseline và LLM dựa trên file 100 nhãn tay?" → src/evaluate.py
+- **Quá trình làm:**
+  - Bản đầu: danh sách từ khoá và ngưỡng VADER được chỉnh khi đọc các review trong sheet labels_cham, tức bộ review nhóm định dùng làm tập chấm. Nhóm phát hiện khi đối chiếu từ khoá với dữ liệu: nhiều cụm chỉ xuất hiện ở 1–2 review trong 5.000 review của nhóm (ví dụ parking tickets, jackhammered, rough night) đều lấy nguyên từ review của sheet này => Baseline bản này đã "học vẹt" tập chấm.
+  - Bản hiện tại: Hiếu viết lại baseline, chỉ dùng tập chỉnh data/samples/labels.csv (100 review «Nhãn tay» của đề) và từ thông dụng. Đã kiểm tra lại: không còn cụm từ khoá hiếm nào xuất hiện trong 100 review của tập chấm.
 - **AI sai ở đâu và phát hiện thế nào:**
-  - **Lỗi so khớp chuỗi con trong `baseline.py` (`w in text`)**: AI ban đầu viết hàm quét từ khóa bằng cách dùng `w in text`. Điều này dẫn đến lỗi nghiêm trọng là khớp nhầm các từ khóa nằm trong từ khác. Ví dụ: từ khóa `ac` (điều hòa) bị khớp nhầm trong chữ `"place"`; `hate` khớp trong `"whatever"`; `roach` khớp trong `"approach"`. 
-      * **Phát hiện:** Khi đọc kết quả dự đoán trên 100 nhãn tay, thấy xuất hiện những khía cạnh khen ngợi vô lý. 
-      * **Sửa lại:** Đã yêu cầu AI viết lại dùng Regex `\b` (word boundaries) để đảm bảo so khớp nguyên từ. *(Số liệu trước/sau: Lỗi khớp nhầm giảm từ hàng chục câu xuống 0 câu trên tập 100 nhãn tay).*
-    - **Lỗi đoán quá nhiều Positive (Bias)**: AI viết hàm VADER nguyên thủy khiến Baseline nghiêng hẳn về Positive và bỏ sót gần hết review mixed/negative (dữ liệu Airbnb phần lớn là lời khen, nhãn tay có 92 positive, 6 mixed, 2 negative trên 100 review). 
-      * **Phát hiện:** Chạy so sánh phân bố nhãn giữa Baseline và nhãn tay.
-      * **Sửa lại:** Đã thêm danh sách fatal_negatives (Kill Switch) và tăng ngưỡng VADER. Sau khi sửa, baseline vẫn dự đoán positive cho 98/100 review (mixed 1, negative 1), nhận đúng 1/6 review mixed và 1/2 review negative: lỗi nghiêng về positive giảm nhưng chưa hết.
-  * Kiểm chứng: 
-    Evaluate.py chấm baseline (data/processed/baseline.csv) và LLM (data/processed/llm_cache.jsonl) với đáp án data/samples/labels.csv trên đúng 100 review; kết quả ở reports/llm_eval.csv và reports/llm_compare.csv. Nhãn tay lệch rất mạnh (92 positive, 6 mixed, 2 negative) nên đoán bừa "tất cả positive" đã có accuracy 0,92 và macro-F1 0,32. Kết quả: accuracy của LLM và baseline đều 0,94; macro-F1 của LLM là 0,49, của baseline là 0,64. Kiểm định McNemar cho p = 1,0; khoảng tin cậy 95% (bootstrap) của hiệu accuracy (−0,05 đến +0,05) và hiệu macro-F1 (−0,43 đến +0,26) đều chứa 0. Kết luận: chưa đủ bằng chứng để nói LLM hay baseline tốt hơn. Với chỉ 6 review mixed và 2 review negative, macro-F1 rất nhiễu (đổi nhãn một review đã làm F1 của cả lớp thay đổi nhiều), nên không nên diễn giải chênh lệch macro-F1 là LLM kém hơn thật.
-- **Ngưỡng VADER (0,3 / −0,1 / 0,1) được chọn thế nào:**
-    * Ban đầu nhóm dùng ngưỡng mặc định của VADER (>= 0.05 là Positive). Tuy nhiên, sau khi chạy thử và xem trước phân bố 100 nhãn tay, nhóm nhận thấy VADER quá dễ dãi
-    * Quyết định thay đổi: Nhóm siết chặt lại ngưỡng (chọn sau khi xem nhãn tay): nâng ngưỡng Positive lên compound >= 0.3, hạ ngưỡng Negative xuống compound <= -0.1. Thứ tự luật trong baseline_one (theo src/baseline.py): (1) review chứa cụm trong fatal_negatives thì gán negative; (2) nếu không, pos > 0.1 và neg > 0.1 thì gán mixed; (3) compound >= 0.3 thì positive; (4) compound <= -0.1 thì negative; (5) còn lại (compound từ −0,1 đến 0,3) gán mixed.
-    * Hạn chế cần nêu rõ: ngưỡng VADER và danh sách từ khoá khía cạnh đều được chỉnh sau khi xem kết quả trên chính 100 nhãn tay dùng để chấm. Nhóm không tách tập chỉnh và tập chấm, nên điểm của baseline (accuracy 0,94, macro-F1 0,64) là lạc quan, không phải kết quả trên dữ liệu chưa từng thấy. Các ngưỡng 0,3 / −0,1 / 0,1 là chọn tay, và VADER chỉ hiểu tiếng Anh.
-
+  - **Khớp chuỗi con (w in text):** bản AI viết đầu tiên khớp cả từ khoá nằm bên trong từ khác: ac (điều hoà) khớp trong "place", hate trong "whatever", roach trong "approach". Phát hiện khi đọc kết quả dự đoán, thấy nhiều khía cạnh khen vô lý; sửa bằng regex \b (hàm khop). Khi viết lại baseline, lỗi này quay lại (bản viết lại dùng lại w in low): ac khớp bên trong từ khác ở 761/1.000 review, 87% review bị gán "khen tiện nghi" thay vì 56%. Claude phát hiện khi rà bản cuối; đã đưa lại hàm khop.
+  - **Đoán quá nhiều positive:** hàm VADER nguyên thuỷ (ngưỡng compound >= 0.05) đoán 96,6% trong 5.000 review của nhóm là positive. Bản đầu xử lý bằng danh sách fatal_negatives và ngưỡng 0,3 / −0,1, nhưng các ngưỡng này được chọn khi nhìn tập chấm cũ.
+  - **Từ khoá không bao giờ khớp:** dữ liệu gốc dùng dấu nháy cong (didn’t) và có chỗ hai dấu cách liền nhau (wasn’t as  helpful), nên các từ khoá didn't work, wasn't as helpful lấy từ labels.csv không khớp được. Claude phát hiện khi rà bản cuối; đã chuẩn hoá dấu nháy và khoảng trắng trước khi dò từ khoá.
+  - **Chỉ chạy trên 100 review «Nhãn tay»:** bản viết lại không tạo dự đoán cho tập chấm. Claude sửa để chạy trên 1.000 review «Mẫu LLM» (chứa cả tập chỉnh và tập chấm).
+- **Ngưỡng VADER được chọn thế nào:** thử lưới ngưỡng chỉ trên tập chỉnh labels.csv (ngưỡng dương 0,05–0,6, ngưỡng âm −0,05 đến −0,5). Ngưỡng dương 0,05–0,4 cùng cho kết quả tốt nhất, ngưỡng âm không làm đổi kết quả, nên dùng ngưỡng mặc định của VADER (±0,05). Không dùng tập chấm để chọn ngưỡng. Thứ tự luật trong baseline_one: (1) review chứa cụm trong fatal_negatives → negative; (2) pos > 0.1 và neg > 0.1 → mixed; (3) compound >= 0.05 → positive; (4) compound <= -0.05 → negative; (5) còn lại → mixed.
+- **Kiểm chứng (src/evaluate.py, các tệp trong reports/):**
+  - **Tập chỉnh labels.csv (92 positive, 6 mixed, 2 negative):** baseline accuracy 0,95, macro-F1 0,69; LLM 0,94 và 0,49; đoán bừa "tất cả positive" 0,92 và 0,32. Đây là điểm lạc quan của baseline vì baseline được xây trên tập này. McNemar p = 1,0; khoảng tin cậy 95% của hiệu macro-F1 (LLM − baseline) từ −0,50 đến +0,22.
+  - **Tập chấm labels_cham.csv (82 positive, 13 mixed, 5 negative; baseline không được xây trên tập này):** LLM accuracy 0,91, macro-F1 0,81; baseline 0,83 và 0,57; đoán bừa 0,82 và 0,30. Khác biệt nằm ở review mixed: LLM đoán đúng 12/13, baseline 2/13. Có 15 review LLM đúng mà baseline sai, 7 review ngược lại; McNemar p = 0,13; khoảng tin cậy 95% của hiệu accuracy từ −0,01 đến +0,17 và của hiệu macro-F1 từ −0,08 đến +0,51. Kết luận: LLM tốt hơn trên mẫu này, rõ nhất ở review khen chê lẫn lộn, nhưng chênh lệch chung chưa đủ ý nghĩa thống kê.
+- **Hạn chế:** tập chỉnh chỉ có 6 review mixed và 2 negative nên gần như không có gì để chỉnh ngưỡng; nhiều từ khoá lấy nguyên cụm từ review cụ thể của labels.csv nên khó khớp với review khác; far tính cả "by far the best" là chê vị trí; bathroom, towels nằm trong danh sách khen nên cứ nhắc tới là bị gán khen; VADER chỉ hiểu tiếng Anh.
+  
 ## 3. Nhãn tay
 
-100 review trong `data/samples/labels.csv` do thành viên nhóm tự đọc và gán theo bảng mã chung (sentiment, khía cạnh khen/chê, ngôn ngữ). AI tổng hợp các reviews có dấu x để tạo nhanh thành bảng có các cột `id`, `listing_id`, `comments`, `sentiment` (để trống), `aspects_pos` (để trống), `aspect_neg` (để trống), `language` cho cả nhóm cùng nghiên cứu.
+100 review trong `data/samples/labels.csv` (tập chỉnh) do thành viên nhóm tự đọc và gán theo bảng mã chung (sentiment, khía cạnh khen/chê, ngôn ngữ) và 100 reviews `data/samples/labels_cham.csv` (tập chấm này không ghi khía cạnh và ngôn ngữ) cũng do các thành viên cùng đọc và gán. AI tổng hợp các reviews có dấu x để tạo nhanh thành bảng tập chỉnh có các cột `id`, `listing_id`, `comments`, `sentiment` (để trống), `aspects_pos` (để trống), `aspect_neg` (để trống), `language`.
 
-TODO: ghi ai gán review nào, có gán đôi để so độ đồng thuận hay không.
+Cả 2 tập chỉnh và chấm đều được chia 5 (mỗi người 20 reviews) xếp theo thứ tự thành viên: Nguyễn Thảo Ly, Nguyễn Anh Minh, Lương Thị Trà My, Phan Thị Bình, Trần Đức Hiếu.
 
 ## 4. Báo cáo
 
-Bản nháp `reports/report.pdf` do mỗi thành viên tự viết phần của mình, sau đó Claude tổng hợp lại.
-Bản báo cáo chính thức được nhóm trưởng check lại kỹ từng phần.
+Bản nháp `reports/report.pdf` do mỗi thành viên tự nháp phần của mình, sau đó Lương Thị Trà My tổng hợp lại (dùng claude để rà lỗi và biên tập lại báo cáo).
+Bản báo cáo chính thức được nhóm trưởng check lại kỹ từng phần và nhờ Claude rút ngắn lại còn đúng 10 trang nội dung như yêu cầu của đề.
 
-TODO: ghi ai biên tập, phần nào nhóm viết lại.
+Cụ thể: 
+1. Nguyễn Thảo Ly: Mục I (khách hàng và câu hỏi), Mục II (dữ liệu, tải và lọc, quy trình một lệnh), Mục VI (khuyến nghị cho OSE), Mục VIII (phân công và khai báo sử dụng AI).
+2. Phan Thị Bình: Mục III (kiểm tra chất lượng dữ liệu).
+3. Lương Thị Trà My: Mục IV (KPI và phát hiện), Mục VII (hạn chế của dữ liệu, phương pháp và kết quả); dàn trang và xuất PDF.
+4. Nguyễn Anh Minh: Mục V.1 (thiết lập LLM) và V.3 (phân tích lỗi).
+5. Trần Đức Hiếu: Mục V.2 (so sánh LLM và baseline trên nhãn tay) và V.4 (chi phí nếu chạy cho cả thành phố).
