@@ -1,57 +1,35 @@
-"""Kiểm tra các công thức chấm điểm trong src/evaluate.py bằng ví dụ tính tay."""
-import pandas as pd
-import pytest
-
-from src.evaluate import chi_so_khia_canh, chi_so_phan_lop, doc_khia_canh, mcnemar_chinh_xac
-
-LABELS = ["positive", "mixed", "negative"]
+"""Kiểm tra các lỗi đã gặp ở baseline (xem AI_USAGE.md) không quay lại."""
+from src.baseline import baseline_one, khop
 
 
-def test_accuracy_va_macro_f1_tinh_tay():
-    y_true = pd.Series(["positive", "positive", "mixed", "negative"])
-    y_pred = pd.Series(["positive", "mixed", "mixed", "positive"])
-    acc, macro, rows = chi_so_phan_lop(y_true, y_pred, LABELS)
-    assert acc == 0.5                       # đúng 2/4 review
-    f1 = {r["lop"]: r["f1"] for r in rows}
-    assert f1["positive"] == pytest.approx(0.5)      # P = 1/2, R = 1/2
-    assert f1["mixed"] == pytest.approx(2 / 3)       # P = 1/2, R = 1/1
-    assert f1["negative"] == 0.0                     # không đoán trúng review nào
-    assert macro == pytest.approx((0.5 + 2 / 3 + 0) / 3)
+def test_khop_nguyen_tu():
+    assert not khop(["ac"], "great place")          # 'ac' nằm trong 'place'
+    assert not khop(["far"], "a bit farther away")  # 'far' nằm trong 'farther'
+    assert not khop(["fee"], "free coffee")         # 'fee' nằm trong 'coffee'
+    assert khop(["ac"], "the ac was cold")
+    assert khop(["close to"], "very close to the subway")
 
 
-def test_doan_bua_cao_accuracy_nhung_thap_macro_f1():
-    """Như tập chỉnh 92/6/2: luôn đoán positive được accuracy 0,92 nhưng macro-F1 chỉ 0,319."""
-    y_true = pd.Series(["positive"] * 92 + ["mixed"] * 6 + ["negative"] * 2)
-    y_pred = pd.Series(["positive"] * 100)
-    acc, macro, _ = chi_so_phan_lop(y_true, y_pred, LABELS)
-    assert acc == pytest.approx(0.92)
-    assert macro == pytest.approx(0.3194, abs=1e-4)
+def test_dau_nhay_cong():
+    """'didn’t' (nháy cong) phải được hiểu như "didn't"."""
+    s, _, neg, _ = baseline_one("Nice room but the dishwasher didn’t work.")
+    assert s == "negative"
+    assert "tien_nghi" in neg
 
 
-def test_chi_so_khia_canh():
-    gold = [{"do_on"}, {"do_on", "sach_se"}, set(), {"vi_tri"}]
-    pred = [{"do_on"}, set(), {"do_on"}, {"vi_tri"}]
-    r = chi_so_khia_canh(gold, pred, "do_on")
-    assert (r["tp"], r["fp"], r["fn"]) == (1, 1, 1)
-    assert r["f1"] == pytest.approx(0.5)
+def test_tu_che_nang_luon_la_negative():
+    s, _, neg, _ = baseline_one("Worst stay ever.")
+    assert s == "negative"
+    assert neg            # có ít nhất một khía cạnh chê
 
 
-@pytest.mark.parametrize("a, b, p", [
-    (0, 0, 1.0),            # không có review bất đồng
-    (3, 4, 1.0),            # tập chỉnh: gần như ngang nhau
-    (15, 7, 0.1338),        # tập chấm: chưa đạt mức 5%
-    (10, 0, 0.002),         # khác biệt rõ
-])
-def test_mcnemar(a, b, p):
-    assert mcnemar_chinh_xac(a, b) == pytest.approx(p, abs=1e-3)
+def test_review_khen_ro_rang():
+    s, pos, neg, lang = baseline_one("Very clean apartment, great location and a friendly host.")
+    assert s == "positive"
+    assert {"sach_se", "vi_tri", "chu_nha"} <= set(pos)
+    assert neg == []
+    assert lang == "en"
 
 
-@pytest.mark.parametrize("v, ky_vong", [
-    ("do_on;sach_se", {"do_on", "sach_se"}),
-    ("['do_on', 'vi_tri']", {"do_on", "vi_tri"}),
-    (["chu_nha"], {"chu_nha"}),
-    (float("nan"), set()),
-    ("", set()),
-])
-def test_doc_khia_canh(v, ky_vong):
-    assert doc_khia_canh(v) == ky_vong
+def test_review_khong_phai_chuoi():
+    assert baseline_one(None) == ("unknown", [], [], "unknown")

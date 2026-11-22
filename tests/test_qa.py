@@ -1,23 +1,36 @@
-"""Kiểm tra bước lọc theo ID đọc từng khối (không cần dữ liệu thật)."""
+"""Kiểm tra nguyên tắc 'gắn cờ, không xoá' của src/qa.py."""
 import pandas as pd
-import pytest
 
-import src.download as dl
-
-
-def test_loc_theo_id_qua_nhieu_khoi(tmp_path, monkeypatch):
-    monkeypatch.setattr(dl, "CHUNK", 3)             # ép đọc thành nhiều khối nhỏ
-    p = tmp_path / "calendar.csv.gz"
-    pd.DataFrame({"listing_id": [str(i % 5) for i in range(20)], "date": "2026-06-14"}).to_csv(p, index=False)
-    out = dl.doc_va_loc(p, "listing_id", {"1", "3"}, dtype=str)
-    assert len(out) == 8                             # mỗi ID xuất hiện 4 lần
-    assert set(out["listing_id"]) == {"1", "3"}
+from src.qa import ap_luat, kpi6_gia_trung_vi
 
 
-def test_kiem_tra_tep_bao_thieu_cot(tmp_path):
-    p = tmp_path / "listings.csv.gz"
-    pd.DataFrame({"name": ["a"]}).to_csv(p, index=False)
-    with pytest.raises(ValueError):
-        dl.kiem_tra_tep(p, ["id"])
-    with pytest.raises(FileNotFoundError):
-        dl.kiem_tra_tep(tmp_path / "khong_co.csv.gz", ["id"])
+def bang_mau():
+    return pd.DataFrame({"snapshot": "2026-06-14", "price_num": [100.0, 200.0, 300.0, 9000.0]})
+
+
+def luat(hanh_dong):
+    return dict(ma="O02", ten="Giá ngoại lai", bang="listings", dieu_kien="giá > ngưỡng",
+                ly_do="kéo lệch trung vị", hanh_dong=hanh_dong, kpi=kpi6_gia_trung_vi,
+                mask=lambda df: df["price_num"] > 1000)
+
+
+def chay(hanh_dong):
+    df = bang_mau()
+    r = luat(hanh_dong)
+    r["mask"] = r["mask"](df)
+    return ap_luat(df, [r])
+
+
+def test_gan_co_giu_nguyen_so_dong():
+    df, bc = chay("gắn cờ")
+    assert len(df) == 4                       # không xoá dòng nào
+    assert df["qa_O02"].tolist() == [False, False, False, True]
+    assert bc[0]["so_dong_vi_pham"] == 1
+    assert bc[0]["kpi_truoc"] == 250.0         # trung vị khi còn giá 9000
+    assert bc[0]["kpi_sau"] == 200.0           # trung vị khi bỏ dòng vi phạm
+
+
+def test_luat_loai_moi_xoa_dong():
+    df, bc = chay("loại")
+    assert len(df) == 3
+    assert bc[0]["so_dong_sau"] == 3
